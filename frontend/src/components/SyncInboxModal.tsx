@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 
 interface SyncInboxModalProps {
@@ -19,8 +20,6 @@ export default function SyncInboxModal({ isOpen, onClose }: SyncInboxModalProps)
   const [targetUsername, setTargetUsername] = useState('')
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
-
-  if (!isOpen || !currentUser) return null
 
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault()
@@ -74,48 +73,62 @@ export default function SyncInboxModal({ isOpen, onClose }: SyncInboxModalProps)
   const pendingSent = outgoingSyncRequests.filter(r => r.status === 'pending')
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 100,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'rgba(47, 43, 64, 0.45)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
-        padding: '20px',
-        boxSizing: 'border-box',
-      }}
-      onClick={onClose}
-    >
-      <div
-        id="sync-inbox-modal"
-        style={{
-          width: '100%',
-          maxWidth: '540px',
-          maxHeight: '90vh',
-          background: 'rgba(254, 250, 255, 0.98)',
-          borderRadius: '24px',
-          border: '1px solid rgba(47, 43, 64, 0.12)',
-          boxShadow: '0 20px 50px rgba(47, 43, 64, 0.20)',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          fontFamily: "'ADLaM Display', cursive",
-        }}
-        onClick={e => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {isOpen && currentUser && (
+        <motion.div
+          key="sync-inbox-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 100,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'rgba(69, 7, 23, 0.28)',
+            backdropFilter: 'blur(8px)',
+            WebkitBackdropFilter: 'blur(8px)',
+            padding: '20px',
+            boxSizing: 'border-box',
+          }}
+          onClick={onClose}
+        >
+          <motion.div
+            id="sync-inbox-modal"
+            key="sync-inbox-modal-card"
+            initial={{ opacity: 0, scale: 0.95, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 14 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              width: '100%',
+              maxWidth: '540px',
+              maxHeight: '90vh',
+              background: 'rgba(199, 146, 158, 0.45)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              borderRadius: '24px',
+              border: '1px solid rgba(229, 22, 76, 0.16)',
+              boxShadow: '0 20px 50px rgba(69, 7, 23, 0.20)',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+              fontFamily: "'Average Sans', sans-serif",
+            }}
+            onClick={e => e.stopPropagation()}
+          >
         {/* Header */}
         <div
           style={{
             padding: '20px 24px',
-            borderBottom: '1px solid rgba(47, 43, 64, 0.08)',
+            borderBottom: '1px solid rgba(69, 7, 23, 0.08)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: 'rgba(233, 185, 202, 0.20)',
+            background: 'rgba(219, 184, 190, 0.20)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -204,10 +217,10 @@ export default function SyncInboxModal({ isOpen, onClose }: SyncInboxModalProps)
           {/* Section: Invite a Fellow User */}
           <div
             style={{
-              background: 'rgba(47, 43, 64, 0.03)',
+              background: 'rgba(69, 7, 23, 0.03)',
               borderRadius: '16px',
               padding: '18px',
-              border: '1px solid rgba(47, 43, 64, 0.08)',
+              border: '1px solid rgba(69, 7, 23, 0.08)',
             }}
           >
             <h3 style={{ margin: '0 0 6px 0', fontSize: '0.95rem', color: 'var(--color-accent)' }}>
@@ -228,7 +241,7 @@ export default function SyncInboxModal({ isOpen, onClose }: SyncInboxModalProps)
                   flex: 1,
                   padding: '10px 14px',
                   borderRadius: '12px',
-                  border: '1px solid rgba(47, 43, 64, 0.20)',
+                  border: '1px solid rgba(69, 7, 23, 0.20)',
                   fontSize: '0.85rem',
                   fontFamily: 'inherit',
                   outline: 'none',
@@ -247,7 +260,7 @@ export default function SyncInboxModal({ isOpen, onClose }: SyncInboxModalProps)
                   fontSize: '0.84rem',
                   fontFamily: 'inherit',
                   cursor: submitting ? 'wait' : 'pointer',
-                  boxShadow: '0 2px 8px rgba(47, 43, 64, 0.15)',
+                  boxShadow: '0 2px 8px rgba(69, 7, 23, 0.15)',
                   transition: 'opacity 0.2s',
                 }}
               >
@@ -290,8 +303,8 @@ export default function SyncInboxModal({ isOpen, onClose }: SyncInboxModalProps)
                     style={{
                       padding: '14px',
                       borderRadius: '14px',
-                      background: 'rgba(254, 250, 255, 0.90)',
-                      border: '1px solid rgba(47, 43, 64, 0.12)',
+                      background: 'rgba(199, 146, 158, 0.90)',
+                      border: '1px solid rgba(69, 7, 23, 0.12)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
@@ -392,8 +405,8 @@ export default function SyncInboxModal({ isOpen, onClose }: SyncInboxModalProps)
                     style={{
                       padding: '12px 14px',
                       borderRadius: '12px',
-                      background: 'rgba(47, 43, 64, 0.04)',
-                      border: '1px solid rgba(47, 43, 64, 0.08)',
+                      background: 'rgba(69, 7, 23, 0.04)',
+                      border: '1px solid rgba(69, 7, 23, 0.08)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
@@ -409,7 +422,7 @@ export default function SyncInboxModal({ isOpen, onClose }: SyncInboxModalProps)
                         padding: '3px 8px',
                         borderRadius: '6px',
                         fontSize: '0.72rem',
-                        background: 'rgba(233, 185, 202, 0.40)',
+                        background: 'rgba(219, 184, 190, 0.40)',
                         color: 'var(--color-accent)',
                       }}
                     >
@@ -421,7 +434,9 @@ export default function SyncInboxModal({ isOpen, onClose }: SyncInboxModalProps)
             )}
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
+      )}
+    </AnimatePresence>
   )
 }

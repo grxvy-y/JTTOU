@@ -31,10 +31,13 @@ app.include_router(shifts_router, prefix="/api")
 app.include_router(weather_router)
 app.include_router(weather_router, prefix="/api")
 
-# CORS — allows the React frontend (port 5173) to talk to this backend (port 8000)
+# CORS — allows the React frontend (port 5173 or other local ports) to talk to this backend (port 8000)
 origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174",
+    "http://localhost:3000",
     "https://jttou.vercel.app",
     # Allow all Vercel preview deployment URLs
     "https://*.vercel.app",
@@ -43,6 +46,7 @@ origins = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

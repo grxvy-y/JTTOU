@@ -1,3 +1,4 @@
+import { motion, AnimatePresence } from 'framer-motion'
 import type { UserProfile } from '../types/auth'
 
 interface PrivacyPolicyModalProps {
@@ -15,8 +16,6 @@ export default function PrivacyPolicyModal({
   onAccept,
   showAcceptButton = false,
 }: PrivacyPolicyModalProps) {
-  if (!isOpen) return null
-
   const effectiveDate = user?.privacyPolicy?.acceptedAt
     ? new Date(user.privacyPolicy.acceptedAt).toLocaleDateString(undefined, {
         year: 'numeric',
@@ -30,41 +29,54 @@ export default function PrivacyPolicyModal({
       })
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 120,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '20px',
-        backgroundColor: 'rgba(47, 43, 64, 0.50)',
-        backdropFilter: 'blur(10px)',
-        WebkitBackdropFilter: 'blur(10px)',
-        animation: 'fadeIn 0.25s ease',
-      }}
-      onClick={onClose}
-    >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: '540px',
-          maxHeight: '90vh',
-          display: 'flex',
-          flexDirection: 'column',
-          background: 'rgba(254, 250, 255, 0.98)',
-          borderRadius: '24px',
-          padding: '28px 28px',
-          border: '1px solid rgba(47, 43, 64, 0.12)',
-          boxShadow: '0 20px 50px rgba(47, 43, 64, 0.24)',
-          fontFamily: "'ADLaM Display', cursive",
-          position: 'relative',
-          overflow: 'hidden',
-          boxSizing: 'border-box',
-        }}
-        onClick={e => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="privacy-policy-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 120,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+            backgroundColor: 'rgba(69, 7, 23, 0.28)',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)',
+          }}
+          onClick={onClose}
+        >
+          <motion.div
+            key="privacy-policy-card"
+            initial={{ opacity: 0, scale: 0.95, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 14 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              width: '100%',
+              maxWidth: '540px',
+              maxHeight: '90vh',
+              display: 'flex',
+              flexDirection: 'column',
+              background: 'rgba(199, 146, 158, 0.45)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              borderRadius: '24px',
+              padding: '28px 28px',
+              border: '1px solid rgba(229, 22, 76, 0.16)',
+              boxShadow: '0 20px 50px rgba(69, 7, 23, 0.24)',
+              fontFamily: "'Average Sans', sans-serif",
+              position: 'relative',
+              overflow: 'hidden',
+              boxSizing: 'border-box',
+            }}
+            onClick={e => e.stopPropagation()}
+          >
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -136,10 +148,10 @@ export default function PrivacyPolicyModal({
           {/* Section 1 */}
           <div
             style={{
-              background: 'rgba(47, 43, 64, 0.04)',
+              background: 'rgba(69, 7, 23, 0.04)',
               borderRadius: '14px',
               padding: '14px',
-              border: '1px solid rgba(47, 43, 64, 0.08)',
+              border: '1px solid rgba(69, 7, 23, 0.08)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
@@ -156,10 +168,10 @@ export default function PrivacyPolicyModal({
           {/* Section 2 */}
           <div
             style={{
-              background: 'rgba(47, 43, 64, 0.04)',
+              background: 'rgba(69, 7, 23, 0.04)',
               borderRadius: '14px',
               padding: '14px',
-              border: '1px solid rgba(47, 43, 64, 0.08)',
+              border: '1px solid rgba(69, 7, 23, 0.08)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
@@ -176,10 +188,10 @@ export default function PrivacyPolicyModal({
           {/* Section 3 */}
           <div
             style={{
-              background: 'rgba(47, 43, 64, 0.04)',
+              background: 'rgba(69, 7, 23, 0.04)',
               borderRadius: '14px',
               padding: '14px',
-              border: '1px solid rgba(47, 43, 64, 0.08)',
+              border: '1px solid rgba(69, 7, 23, 0.08)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
@@ -196,10 +208,10 @@ export default function PrivacyPolicyModal({
           {/* Section 4 */}
           <div
             style={{
-              background: 'rgba(47, 43, 64, 0.04)',
+              background: 'rgba(69, 7, 23, 0.04)',
               borderRadius: '14px',
               padding: '14px',
-              border: '1px solid rgba(47, 43, 64, 0.08)',
+              border: '1px solid rgba(69, 7, 23, 0.08)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
@@ -222,7 +234,7 @@ export default function PrivacyPolicyModal({
             gap: '12px',
             justifyContent: 'flex-end',
             paddingTop: '12px',
-            borderTop: '1px solid rgba(47, 43, 64, 0.08)',
+            borderTop: '1px solid rgba(69, 7, 23, 0.08)',
           }}
         >
           {showAcceptButton && onAccept ? (
@@ -233,10 +245,10 @@ export default function PrivacyPolicyModal({
                 style={{
                   padding: '10px 18px',
                   borderRadius: '12px',
-                  border: '1px solid rgba(47, 43, 64, 0.16)',
+                  border: '1px solid rgba(69, 7, 23, 0.16)',
                   background: 'transparent',
                   color: 'var(--color-accent)',
-                  fontFamily: "'ADLaM Display', cursive",
+                  fontFamily: "'Average Sans', sans-serif",
                   fontSize: '0.84rem',
                   cursor: 'pointer',
                 }}
@@ -253,12 +265,12 @@ export default function PrivacyPolicyModal({
                   padding: '10px 20px',
                   borderRadius: '12px',
                   border: 'none',
-                  background: 'linear-gradient(135deg, #2f2b40 0%, #5a4a6a 100%)',
+                  background: 'linear-gradient(135deg, #450717 0%, #5a4a6a 100%)',
                   color: '#FEFAFF',
-                  fontFamily: "'ADLaM Display', cursive",
+                  fontFamily: "'Average Sans', sans-serif",
                   fontSize: '0.84rem',
                   cursor: 'pointer',
-                  boxShadow: '0 4px 12px rgba(47, 43, 64, 0.18)',
+                  boxShadow: '0 4px 12px rgba(69, 7, 23, 0.18)',
                 }}
               >
                 Accept Standard Policy & Continue
@@ -275,7 +287,7 @@ export default function PrivacyPolicyModal({
                 border: 'none',
                 background: 'var(--color-accent)',
                 color: '#FEFAFF',
-                fontFamily: "'ADLaM Display', cursive",
+                fontFamily: "'Average Sans', sans-serif",
                 fontSize: '0.88rem',
                 cursor: 'pointer',
               }}
@@ -284,7 +296,9 @@ export default function PrivacyPolicyModal({
             </button>
           )}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
+      )}
+    </AnimatePresence>
   )
 }

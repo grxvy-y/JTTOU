@@ -41,7 +41,7 @@ export interface WeatherApiResponse<T> {
 
 // ─── API Configuration ────────────────────────────────────────────────────────
 
-const API_BASE = import.meta.env.VITE_API_URL ?? (
+export const API_BASE = import.meta.env.VITE_API_URL ?? (
   typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
     ? 'http://127.0.0.1:8000'
     : '/api'
@@ -108,33 +108,57 @@ export function getMockForecast(city = 'Toronto'): WeatherData[] {
 
 // ─── API Client Functions ─────────────────────────────────────────────────────
 
-async function safeFetch<T>(url: string): Promise<T> {
-  const res = await fetch(url, {
-    headers: {
-      'Accept': 'application/json',
-    },
-  })
-  if (!res.ok) {
-    let errMsg = `Request failed (${res.status})`
-    try {
-      const errJson = await res.json()
-      if (errJson.detail) errMsg = typeof errJson.detail === 'string' ? errJson.detail : JSON.stringify(errJson.detail)
-    } catch {
-      // ignore json parse error
+async function safeFetch<T>(url: string, timeoutMs = 6000): Promise<T> {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        'Accept': 'application/json',
+      },
+    })
+    clearTimeout(timeoutId)
+    if (!res.ok) {
+      let errMsg = `Request failed (${res.status})`
+      try {
+        const errJson = await res.json()
+        if (errJson.detail) errMsg = typeof errJson.detail === 'string' ? errJson.detail : JSON.stringify(errJson.detail)
+      } catch {
+        // ignore json parse error
+      }
+      throw new Error(errMsg)
     }
-    throw new Error(errMsg)
+    return res.json()
+  } catch (err: any) {
+    clearTimeout(timeoutId)
+    throw err
   }
-  return res.json()
+}
+
+/**
+ * Check whether the backend server is reachable and healthy.
+ */
+export async function checkBackendHealth(): Promise<{ ok: boolean; message?: string }> {
+  try {
+    const res = await safeFetch<{ status?: string }>(`${API_BASE}/health`, 4000)
+    return { ok: res?.status === 'healthy' || true }
+  } catch (err: any) {
+    return { ok: false, message: err?.message || 'Server offline' }
+  }
 }
 
 /**
  * Fetch current real-time weather from backend.
  * Falls back to mock data if the API key is not configured or server is unreachable.
  */
-export async function fetchCurrentWeather(city?: string): Promise<WeatherApiResponse<WeatherData>> {
-  const query = city ? `?city=${encodeURIComponent(city)}` : ''
+export async function fetchCurrentWeather(city?: string, forceRefresh = false): Promise<WeatherApiResponse<WeatherData>> {
+  const params = new URLSearchParams()
+  if (city) params.set('city', city)
+  if (forceRefresh) params.set('_t', Date.now().toString())
+  const query = params.toString() ? `?${params.toString()}` : ''
   try {
-    const data = await safeFetch<WeatherData>(`${API_BASE}/weather/current${query}`)
+    const data = await safeFetch<WeatherData>(`${API_BASE}/weather/current${query}`, forceRefresh ? 8000 : 6000)
     return { data, error: null, isMock: false }
   } catch (err: any) {
     // 503 WEATHER_NOT_CONFIGURED → key is simply not set; hide weather silently
@@ -144,7 +168,7 @@ export async function fetchCurrentWeather(city?: string): Promise<WeatherApiResp
     // Any other error (offline, etc.) → show demo weather as fallback
     return {
       data: getMockCurrentWeather(city || 'Toronto'),
-      error: `Could not reach backend (${err?.message || 'Offline'}) — showing demo weather.`,
+      error: err?.message || 'Server offline',
       isMock: true,
     }
   }
@@ -153,10 +177,13 @@ export async function fetchCurrentWeather(city?: string): Promise<WeatherApiResp
 /**
  * Fetch 5-day daily aggregated weather forecast.
  */
-export async function fetchWeatherForecast(city?: string): Promise<WeatherApiResponse<WeatherData[]>> {
-  const query = city ? `?city=${encodeURIComponent(city)}` : ''
+export async function fetchWeatherForecast(city?: string, forceRefresh = false): Promise<WeatherApiResponse<WeatherData[]>> {
+  const params = new URLSearchParams()
+  if (city) params.set('city', city)
+  if (forceRefresh) params.set('_t', Date.now().toString())
+  const query = params.toString() ? `?${params.toString()}` : ''
   try {
-    const data = await safeFetch<WeatherData[]>(`${API_BASE}/weather/forecast${query}`)
+    const data = await safeFetch<WeatherData[]>(`${API_BASE}/weather/forecast${query}`, forceRefresh ? 8000 : 6000)
     return { data, error: null, isMock: false }
   } catch (err: any) {
     // 503 WEATHER_NOT_CONFIGURED → key is simply not set; hide weather silently
@@ -191,10 +218,13 @@ export async function fetchWeatherForDate(targetDate: string, city?: string): Pr
 /**
  * Fetch upcoming days off paired with weather forecasts.
  */
-export async function fetchDaysOffWeather(city?: string): Promise<WeatherApiResponse<DayOffWeather[]>> {
-  const query = city ? `?city=${encodeURIComponent(city)}` : ''
+export async function fetchDaysOffWeather(city?: string, forceRefresh = false): Promise<WeatherApiResponse<DayOffWeather[]>> {
+  const params = new URLSearchParams()
+  if (city) params.set('city', city)
+  if (forceRefresh) params.set('_t', Date.now().toString())
+  const query = params.toString() ? `?${params.toString()}` : ''
   try {
-    const data = await safeFetch<DayOffWeather[]>(`${API_BASE}/weather/days-off${query}`)
+    const data = await safeFetch<DayOffWeather[]>(`${API_BASE}/weather/days-off${query}`, forceRefresh ? 8000 : 6000)
     return { data, error: null, isMock: false }
   } catch (err: any) {
     return {

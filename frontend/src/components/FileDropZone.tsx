@@ -181,20 +181,23 @@ export default function FileDropZone() {
 
   // ── Dropzone styles ──
   const zone: React.CSSProperties = {
-    border: `2px dashed ${dragging ? 'var(--color-accent)' : 'rgba(47,43,64,0.25)'}`,
-    borderRadius: '20px',
+    border: `2px dashed ${dragging ? '#e5164c' : 'rgba(69, 7, 23, 0.35)'}`,
+    borderRadius: '24px',
     padding: hasFiles ? '32px 24px' : '48px 32px',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
     gap: '12px',
     cursor: 'pointer',
-    transition: `border-color 0.2s, background 0.2s, padding 0.5s ${ease}`,
+    transition: `border-color 0.2s, background 0.2s, padding 0.5s ${ease}, box-shadow 0.2s`,
     background: dragging
-      ? 'rgba(47,43,64,0.07)'
-      : 'rgba(254,250,255,0.35)',
-    backdropFilter: 'blur(8px)',
-    WebkitBackdropFilter: 'blur(8px)',
+      ? 'rgba(199, 146, 158, 0.58)'
+      : 'rgba(219, 184, 190, 0.42)',
+    backdropFilter: 'blur(16px)',
+    WebkitBackdropFilter: 'blur(16px)',
+    boxShadow: dragging
+      ? '0 16px 48px rgba(229, 22, 76, 0.24)'
+      : '0 12px 40px rgba(69, 7, 23, 0.16), 0 2px 8px rgba(69, 7, 23, 0.06)',
     userSelect: 'none',
     width: '100%',
   }
@@ -289,14 +292,15 @@ export default function FileDropZone() {
             <p style={{
               fontSize: '0.72rem', letterSpacing: '0.2em',
               textTransform: 'uppercase',
-              color: 'var(--color-accent)', opacity: 0.55, margin: 0,
+              color: '#450717', opacity: 0.85, margin: 0,
             }}>
               JTTOU
             </p>
             <h1 style={{
               fontSize: hasFiles ? 'clamp(1.5rem, 3.5vw, 2.2rem)' : 'clamp(2rem, 5vw, 3.2rem)',
               fontWeight: 400,
-              color: 'var(--color-accent)',
+              fontFamily: "'Rammetto One', cursive",
+              color: '#450717',
               margin: 0,
               lineHeight: 1.15,
               transition: `font-size 0.6s ${ease}`,
@@ -305,10 +309,11 @@ export default function FileDropZone() {
             </h1>
             <p style={{
               fontSize: hasFiles ? '0.88rem' : '1rem',
-              color: 'var(--color-text)',
+              color: '#000000',
+              fontFamily: "'Average Sans', sans-serif",
               maxWidth: '420px',
               lineHeight: 1.65,
-              opacity: 0.7,
+              opacity: 0.85,
               margin: 0,
               transition: `font-size 0.6s ${ease}`,
             }}>
@@ -341,11 +346,11 @@ export default function FileDropZone() {
               {dragging ? '📂' : '📁'}
             </div>
 
-            <p style={{ margin: 0, fontFamily: "'ADLaM Display', cursive", fontSize: hasFiles ? '0.92rem' : '1.05rem', color: 'var(--color-accent)', transition: `font-size 0.5s ${ease}` }}>
+            <p style={{ margin: 0, fontFamily: "'Average Sans', sans-serif", fontSize: hasFiles ? '0.92rem' : '1.05rem', color: '#000000', fontWeight: 600, transition: `font-size 0.5s ${ease}` }}>
               {dragging ? 'Drop to upload' : (hasFiles ? 'Drop more files here' : 'Drop files here, or click to browse')}
             </p>
             {!hasFiles && (
-              <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--color-text)', opacity: 0.55 }}>
+              <p style={{ margin: 0, fontSize: '0.78rem', color: '#000000', opacity: 0.7 }}>
                 Images, PDFs, text files — multiple allowed
               </p>
             )}
@@ -374,30 +379,30 @@ export default function FileDropZone() {
               flexDirection: 'column',
               gap: '14px',
               padding: '20px',
-              borderRadius: '20px',
-              background: 'rgba(254,250,255,0.45)',
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
-              border: '1px solid rgba(47,43,64,0.10)',
-              boxShadow: '0 4px 28px rgba(47,43,64,0.06)',
+              borderRadius: '24px',
+              background: 'rgba(199, 146, 158, 0.48)',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              border: '1px solid rgba(69, 7, 23, 0.25)',
+              boxShadow: '0 8px 36px rgba(69, 7, 23, 0.16)',
             }}
           >
             {/* ── Header: count + clear ── */}
             <div style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
               paddingBottom: '8px',
-              borderBottom: '1px solid rgba(47,43,64,0.08)',
+              borderBottom: '1px solid rgba(69, 7, 23, 0.15)',
             }}>
               <span style={{
-                fontSize: '0.82rem', color: 'var(--color-accent)', opacity: 0.75,
-                fontFamily: "'ADLaM Display', cursive",
+                fontSize: '0.82rem', color: '#000000', opacity: 0.9,
+                fontFamily: "'Average Sans', sans-serif",
                 display: 'flex', alignItems: 'center', gap: '6px',
               }}>
                 <span style={{
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                   width: '22px', height: '22px', borderRadius: '7px',
-                  background: 'rgba(47,43,64,0.10)',
-                  fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-accent)',
+                  background: 'rgba(229, 22, 76, 0.14)',
+                  fontSize: '0.72rem', fontWeight: 700, color: '#e5164c',
                 }}>
                   {entries.length}
                 </span>
@@ -409,22 +414,24 @@ export default function FileDropZone() {
                 style={{
                   background: 'none', border: 'none',
                   cursor: isUploading ? 'not-allowed' : 'pointer',
-                  fontSize: '0.72rem', color: 'var(--color-accent)',
-                  opacity: isUploading ? 0.3 : 0.5,
-                  fontFamily: "'ADLaM Display', cursive",
+                  fontSize: '0.72rem', color: '#000000',
+                  opacity: isUploading ? 0.3 : 0.7,
+                  fontFamily: "'Average Sans', sans-serif",
                   padding: '4px 10px', borderRadius: '8px',
                   transition: 'opacity 0.15s, background 0.15s',
                 }}
                 onMouseEnter={e => {
                   if (!isUploading) {
                     e.currentTarget.style.opacity = '1'
-                    e.currentTarget.style.background = 'rgba(47,43,64,0.06)'
+                    e.currentTarget.style.background = 'rgba(229, 22, 76, 0.10)'
+                    e.currentTarget.style.color = '#e5164c'
                   }
                 }}
                 onMouseLeave={e => {
                   if (!isUploading) {
-                    e.currentTarget.style.opacity = '0.5'
+                    e.currentTarget.style.opacity = '0.7'
                     e.currentTarget.style.background = 'none'
+                    e.currentTarget.style.color = '#000000'
                   }
                 }}
               >
@@ -457,31 +464,31 @@ export default function FileDropZone() {
                 display: 'flex', flexDirection: 'column', gap: '8px',
                 padding: '14px 16px',
                 borderRadius: '12px',
-                background: 'rgba(47,43,64,0.04)',
-                border: '1px solid rgba(47,43,64,0.08)',
+                background: 'rgba(69, 7, 23, 0.08)',
+                border: '1px solid rgba(69, 7, 23, 0.18)',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{
-                    fontSize: '0.78rem', color: 'var(--color-accent)',
-                    fontFamily: "'ADLaM Display', cursive",
+                    fontSize: '0.78rem', color: '#000000',
+                    fontFamily: "'Average Sans', sans-serif",
                   }}>
                     Analyzing {uploadProgress.currentFile}…
                   </span>
                   <span style={{
-                    fontSize: '0.7rem', color: 'var(--color-accent)', opacity: 0.6,
+                    fontSize: '0.7rem', color: '#e5164c', opacity: 0.9, fontWeight: 700,
                   }}>
                     {uploadProgress.completed}/{uploadProgress.total}
                   </span>
                 </div>
                 <div style={{
                   height: '5px', borderRadius: '999px',
-                  background: 'rgba(47,43,64,0.08)',
+                  background: 'rgba(69, 7, 23, 0.15)',
                   overflow: 'hidden',
                 }}>
                   <div style={{
                     height: '100%', borderRadius: '999px',
                     width: `${progressPct}%`,
-                    background: 'linear-gradient(90deg, #7c6fa0, #b05a7a)',
+                    background: 'linear-gradient(90deg, #e5164c, #450717)',
                     transition: 'width 0.4s ease',
                   }} />
                 </div>
@@ -494,14 +501,14 @@ export default function FileDropZone() {
                 padding: '14px 16px',
                 borderRadius: '12px',
                 background: uploadStatus === 'error'
-                  ? 'rgba(176,90,122,0.10)'
-                  : 'rgba(90,138,106,0.10)',
-                border: `1px solid ${uploadStatus === 'error' ? 'rgba(176,90,122,0.20)' : 'rgba(90,138,106,0.20)'}`,
+                  ? 'rgba(229, 22, 76, 0.12)'
+                  : 'rgba(69, 7, 23, 0.10)',
+                border: `1px solid ${uploadStatus === 'error' ? 'rgba(229, 22, 76, 0.30)' : 'rgba(69, 7, 23, 0.25)'}`,
                 display: 'flex', flexDirection: 'column', gap: '4px',
               }}>
                 <span style={{
-                  fontSize: '0.82rem', fontFamily: "'ADLaM Display', cursive",
-                  color: uploadStatus === 'error' ? '#b05a7a' : '#5a8a6a',
+                  fontSize: '0.82rem', fontFamily: "'Average Sans', sans-serif",
+                  color: uploadStatus === 'error' ? '#e5164c' : '#000000',
                   fontWeight: 600,
                 }}>
                   {uploadStatus === 'error'
@@ -510,12 +517,12 @@ export default function FileDropZone() {
                   }
                 </span>
                 {uploadSummary.totalDaysOff > 0 && uploadStatus === 'done' && (
-                  <span style={{ fontSize: '0.74rem', color: 'var(--color-accent)', opacity: 0.65 }}>
+                  <span style={{ fontSize: '0.74rem', color: '#000000', opacity: 0.75 }}>
                     Including {uploadSummary.totalDaysOff} day{uploadSummary.totalDaysOff !== 1 ? 's' : ''} off 🩷
                   </span>
                 )}
                 {uploadSummary.failedCount > 0 && (
-                  <span style={{ fontSize: '0.74rem', color: '#b05a7a', opacity: 0.8 }}>
+                  <span style={{ fontSize: '0.74rem', color: '#e5164c', opacity: 0.9 }}>
                     {uploadSummary.failedCount} file{uploadSummary.failedCount !== 1 ? 's' : ''} failed
                   </span>
                 )}
@@ -533,9 +540,9 @@ export default function FileDropZone() {
                 htmlFor="employee-name-input"
                 style={{
                   fontSize: '0.72rem',
-                  color: 'var(--color-accent)',
-                  opacity: 0.6,
-                  fontFamily: "'ADLaM Display', cursive",
+                  color: '#000000',
+                  opacity: 0.75,
+                  fontFamily: "'Average Sans', sans-serif",
                   letterSpacing: '0.06em',
                 }}
               >
@@ -551,14 +558,14 @@ export default function FileDropZone() {
                 style={{
                   width: '100%',
                   padding: '10px 14px',
-                  borderRadius: '10px',
-                  border: '1px solid rgba(47,43,64,0.15)',
-                  background: 'rgba(254,250,255,0.55)',
-                  backdropFilter: 'blur(6px)',
-                  WebkitBackdropFilter: 'blur(6px)',
+                  borderRadius: '12px',
+                  border: '1px solid rgba(69, 7, 23, 0.25)',
+                  background: 'rgba(255, 255, 255, 0.80)',
+                  backdropFilter: 'blur(8px)',
+                  WebkitBackdropFilter: 'blur(8px)',
                   fontSize: '0.84rem',
-                  color: 'var(--color-accent)',
-                  fontFamily: "'ADLaM Display', cursive",
+                  color: '#000000',
+                  fontFamily: "'Average Sans', sans-serif",
                   outline: 'none',
                   transition: 'border-color 0.2s, box-shadow 0.2s',
                   boxSizing: 'border-box',
@@ -566,18 +573,18 @@ export default function FileDropZone() {
                   cursor: isUploading ? 'not-allowed' : 'text',
                 }}
                 onFocus={e => {
-                  e.currentTarget.style.borderColor = 'rgba(124,111,160,0.5)'
-                  e.currentTarget.style.boxShadow = '0 0 0 3px rgba(124,111,160,0.12)'
+                  e.currentTarget.style.borderColor = '#e5164c'
+                  e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229, 22, 76, 0.16)'
                 }}
                 onBlur={e => {
-                  e.currentTarget.style.borderColor = 'rgba(47,43,64,0.15)'
+                  e.currentTarget.style.borderColor = 'rgba(69, 7, 23, 0.25)'
                   e.currentTarget.style.boxShadow = 'none'
                 }}
               />
               <p style={{
                 fontSize: '0.67rem',
-                color: 'var(--color-text)',
-                opacity: 0.45,
+                color: '#000000',
+                opacity: 0.65,
                 margin: 0,
                 lineHeight: 1.5,
               }}>
@@ -593,20 +600,20 @@ export default function FileDropZone() {
                 disabled={isUploading}
                 style={{
                   padding: '12px 28px',
-                  borderRadius: '12px',
+                  borderRadius: '14px',
                   border: 'none',
                   cursor: isUploading ? 'not-allowed' : 'pointer',
-                  fontFamily: "'ADLaM Display', cursive",
+                  fontFamily: "'Average Sans', sans-serif",
                   fontSize: '0.92rem',
                   fontWeight: 600,
                   letterSpacing: '0.04em',
-                  color: '#FEFAFF',
+                  color: '#ffffff',
                   background: isUploading
-                    ? 'rgba(47,43,64,0.35)'
-                    : 'linear-gradient(135deg, #2f2b40 0%, #5a4a6a 50%, #7c6fa0 100%)',
+                    ? 'rgba(69, 7, 23, 0.45)'
+                    : 'linear-gradient(135deg, #e5164c 0%, #450717 100%)',
                   boxShadow: isUploading
                     ? 'none'
-                    : '0 4px 20px rgba(47,43,64,0.25), 0 1px 4px rgba(47,43,64,0.12)',
+                    : '0 4px 20px rgba(229, 22, 76, 0.30), 0 1px 4px rgba(69, 7, 23, 0.20)',
                   transition: 'all 0.3s ease',
                   transform: 'translateY(0)',
                   display: 'flex',
@@ -619,13 +626,13 @@ export default function FileDropZone() {
                 onMouseEnter={e => {
                   if (!isUploading) {
                     e.currentTarget.style.transform = 'translateY(-2px)'
-                    e.currentTarget.style.boxShadow = '0 8px 30px rgba(47,43,64,0.35), 0 2px 8px rgba(124,111,160,0.3)'
+                    e.currentTarget.style.boxShadow = '0 8px 30px rgba(229, 22, 76, 0.40), 0 2px 8px rgba(69, 7, 23, 0.28)'
                   }
                 }}
                 onMouseLeave={e => {
                   if (!isUploading) {
                     e.currentTarget.style.transform = 'translateY(0)'
-                    e.currentTarget.style.boxShadow = '0 4px 20px rgba(47,43,64,0.25), 0 1px 4px rgba(47,43,64,0.12)'
+                    e.currentTarget.style.boxShadow = '0 4px 20px rgba(229, 22, 76, 0.30), 0 1px 4px rgba(69, 7, 23, 0.20)'
                   }
                 }}
               >
@@ -664,12 +671,12 @@ function FileCard({ entry, onRemove, disabled }: { entry: FileEntry; onRemove: (
     <div style={{
       display: 'flex', alignItems: 'center', gap: '12px',
       padding: '10px 14px',
-      borderRadius: '12px',
-      background: 'rgba(254,250,255,0.6)',
-      backdropFilter: 'blur(6px)',
-      WebkitBackdropFilter: 'blur(6px)',
-      border: '1px solid rgba(47,43,64,0.08)',
-      boxShadow: '0 1px 4px rgba(47,43,64,0.04)',
+      borderRadius: '14px',
+      background: 'rgba(219, 184, 190, 0.50)',
+      backdropFilter: 'blur(8px)',
+      WebkitBackdropFilter: 'blur(8px)',
+      border: '1px solid rgba(69, 7, 23, 0.18)',
+      boxShadow: '0 2px 8px rgba(69, 7, 23, 0.08)',
       transition: 'box-shadow 0.2s, opacity 0.2s',
       opacity: disabled ? 0.6 : 1,
     }}>
@@ -683,7 +690,7 @@ function FileCard({ entry, onRemove, disabled }: { entry: FileEntry; onRemove: (
           style={{
             width: '40px', height: '40px', objectFit: 'cover',
             borderRadius: '8px', flexShrink: 0,
-            border: '1px solid rgba(47,43,64,0.10)',
+            border: '1px solid rgba(69, 7, 23, 0.15)',
           }}
         />
       ) : (
@@ -701,8 +708,8 @@ function FileCard({ entry, onRemove, disabled }: { entry: FileEntry; onRemove: (
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
         <span style={{
           fontSize: '0.82rem', fontWeight: 600,
-          color: 'var(--color-accent)',
-          fontFamily: "'ADLaM Display', cursive",
+          color: '#000000',
+          fontFamily: "'Average Sans', sans-serif",
           whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
         }}>
           {file.name}

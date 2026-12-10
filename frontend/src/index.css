@@ -1,13 +1,40 @@
-@import url('https://fonts.googleapis.com/css2?family=ADLaM+Display&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Average+Sans&family=Rammetto+One&display=swap');
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
-/* ── Design tokens ── */
+/* ── Lenis Smooth Scrolling Overrides ── */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ── Design tokens (60% #c7929e & #dbb8be | 30% #450717 | 10% #e5164c | Text #000000) ── */
 :root {
-  --color-text:       #393D3B;
-  --color-bg:         #e9b9ca;
-  --color-primary:    #FEFAFF;
-  --color-secondary:  #FAF1E8;
-  --color-accent:     #2f2b40;
+  --color-text:         #000000;
+  --color-bg:           #c7929e;
+  --color-primary:      #c7929e;
+  --color-secondary:    #dbb8be;
+  --color-navy:         #450717;
+  --color-accent:       #450717;
+  --color-accent-hover: #e5164c;
+  --color-highlight:    #e5164c;
+  --font-heading:       'Rammetto One', cursive;
+  --font-body:          'Average Sans', sans-serif;
   color-scheme: light;          /* prevents OS dark-mode from hijacking colours */
 }
 
@@ -20,11 +47,15 @@ html, body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
-  background-color: #e9b9ca !important;   /* hard-pin bg in case Tailwind Preflight overrides */
-  color: #393D3B !important;
-  font-family: 'ADLaM Display', cursive;
+  background-color: #c7929e !important;
+  color: #000000 !important;
+  font-family: 'Average Sans', sans-serif;
   scrollbar-width: none;          /* Firefox */
   -ms-overflow-style: none;       /* IE/Edge */
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Rammetto One', cursive;
 }
 
 html::-webkit-scrollbar {
@@ -33,8 +64,8 @@ html::-webkit-scrollbar {
 
 #root {
   width: 100%;
-  background-color: #e9b9ca;
-  color: #393D3B;
+  background-color: #c7929e;
+  color: #000000;
 }
 
 /* ── Responsive: desktop — show links, hide hamburger ── */

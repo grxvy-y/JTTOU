@@ -109,49 +109,22 @@ export default function AuthPage() {
         padding: '32px 20px',
         boxSizing: 'border-box',
         overflow: 'hidden',
-        fontFamily: "'ADLaM Display', cursive",
+        fontFamily: "'Average Sans', sans-serif",
+        background: 'url(/bg3.jpg) center center / cover no-repeat',
       }}
     >
-      {/* Background ambient lighting */}
-      <div
-        style={{
-          pointerEvents: 'none',
-          position: 'absolute',
-          top: '-15%',
-          left: '-10%',
-          width: '55vw',
-          height: '55vw',
-          borderRadius: '50%',
-          background: 'rgba(254, 250, 255, 0.35)',
-          filter: 'blur(130px)',
-        }}
-      />
-      <div
-        style={{
-          pointerEvents: 'none',
-          position: 'absolute',
-          bottom: '-15%',
-          right: '-10%',
-          width: '55vw',
-          height: '55vw',
-          borderRadius: '50%',
-          background: 'rgba(250, 241, 232, 0.40)',
-          filter: 'blur(130px)',
-        }}
-      />
-
       {/* Main Glassmorphic Card */}
       <div
         style={{
           width: '100%',
           maxWidth: authMode === 'signup' ? '480px' : '440px',
-          background: 'rgba(254, 250, 255, 0.55)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
-          border: '1px solid rgba(47, 43, 64, 0.12)',
+          background: 'rgba(199, 146, 158, 0.90)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+          border: '1px solid rgba(229, 22, 76, 0.18)',
           borderRadius: '24px',
           padding: '36px 32px',
-          boxShadow: '0 8px 36px rgba(47, 43, 64, 0.08), 0 2px 8px rgba(47, 43, 64, 0.04)',
+          boxShadow: '0 16px 48px rgba(69, 7, 23, 0.16), 0 2px 8px rgba(229, 22, 76, 0.08)',
           position: 'relative',
           zIndex: 2,
           transition: `all 0.4s ${ease}`,
@@ -211,10 +184,10 @@ export default function AuthPage() {
                 display: 'grid',
                 gridTemplateColumns: 'repeat(3, 1fr)',
                 gap: '8px',
-                background: 'rgba(47, 43, 64, 0.05)',
+                background: 'rgba(69, 7, 23, 0.05)',
                 padding: '5px',
                 borderRadius: '16px',
-                border: '1px solid rgba(47, 43, 64, 0.08)',
+                border: '1px solid rgba(229, 22, 76, 0.12)',
               }}
             >
               {/* 1. Admin */}
@@ -229,16 +202,16 @@ export default function AuthPage() {
                   gap: '4px',
                   padding: '10px 6px',
                   borderRadius: '12px',
-                  border: selectedRole === 'admin' ? '1px solid rgba(124, 111, 160, 0.35)' : '1px solid transparent',
-                  background: selectedRole === 'admin' ? '#FEFAFF' : 'transparent',
+                  border: selectedRole === 'admin' ? '1px solid rgba(229, 22, 76, 0.35)' : '1px solid transparent',
+                  background: selectedRole === 'admin' ? '#c7929e' : 'transparent',
                   color: 'var(--color-accent)',
                   cursor: 'pointer',
-                  boxShadow: selectedRole === 'admin' ? '0 2px 10px rgba(47, 43, 64, 0.08)' : 'none',
+                  boxShadow: selectedRole === 'admin' ? '0 2px 10px rgba(69, 7, 23, 0.10)' : 'none',
                   transition: `all 0.25s ${ease}`,
                 }}
               >
                 <span style={{ fontSize: '1.4rem' }}>👑</span>
-                <span style={{ fontSize: '0.78rem', fontFamily: "'ADLaM Display', cursive" }}>Admin</span>
+                <span style={{ fontSize: '0.78rem', fontFamily: "'Average Sans', sans-serif" }}>Admin</span>
               </button>
 
               {/* 2. JTTOU User (DEFAULT) */}
@@ -253,16 +226,16 @@ export default function AuthPage() {
                   gap: '4px',
                   padding: '10px 6px',
                   borderRadius: '12px',
-                  border: selectedRole === 'user' ? '1px solid rgba(124, 111, 160, 0.35)' : '1px solid transparent',
-                  background: selectedRole === 'user' ? '#FEFAFF' : 'transparent',
+                  border: selectedRole === 'user' ? '1px solid rgba(229, 22, 76, 0.35)' : '1px solid transparent',
+                  background: selectedRole === 'user' ? '#c7929e' : 'transparent',
                   color: 'var(--color-accent)',
                   cursor: 'pointer',
-                  boxShadow: selectedRole === 'user' ? '0 2px 10px rgba(47, 43, 64, 0.08)' : 'none',
+                  boxShadow: selectedRole === 'user' ? '0 2px 10px rgba(69, 7, 23, 0.10)' : 'none',
                   transition: `all 0.25s ${ease}`,
                 }}
               >
                 <span style={{ fontSize: '1.4rem' }}>👤</span>
-                <span style={{ fontSize: '0.78rem', fontFamily: "'ADLaM Display', cursive" }}>JTTOU User</span>
+                <span style={{ fontSize: '0.78rem', fontFamily: "'Average Sans', sans-serif" }}>JTTOU User</span>
               </button>
 
               {/* 3. Pookie */}
@@ -277,16 +250,16 @@ export default function AuthPage() {
                   gap: '4px',
                   padding: '10px 6px',
                   borderRadius: '12px',
-                  border: selectedRole === 'pookie' ? '1px solid rgba(124, 111, 160, 0.35)' : '1px solid transparent',
-                  background: selectedRole === 'pookie' ? '#FEFAFF' : 'transparent',
+                  border: selectedRole === 'pookie' ? '1px solid rgba(229, 22, 76, 0.35)' : '1px solid transparent',
+                  background: selectedRole === 'pookie' ? '#c7929e' : 'transparent',
                   color: 'var(--color-accent)',
                   cursor: 'pointer',
-                  boxShadow: selectedRole === 'pookie' ? '0 2px 10px rgba(47, 43, 64, 0.08)' : 'none',
+                  boxShadow: selectedRole === 'pookie' ? '0 2px 10px rgba(69, 7, 23, 0.10)' : 'none',
                   transition: `all 0.25s ${ease}`,
                 }}
               >
                 <span style={{ fontSize: '1.4rem' }}>🩷</span>
-                <span style={{ fontSize: '0.78rem', fontFamily: "'ADLaM Display', cursive" }}>Pookie</span>
+                <span style={{ fontSize: '0.78rem', fontFamily: "'Average Sans', sans-serif" }}>Pookie</span>
               </button>
             </div>
           </div>
@@ -298,8 +271,8 @@ export default function AuthPage() {
             style={{
               padding: '10px 14px',
               borderRadius: '12px',
-              background: selectedRole === 'admin' ? 'rgba(124, 111, 160, 0.10)' : 'rgba(176, 90, 122, 0.10)',
-              border: `1px solid ${selectedRole === 'admin' ? 'rgba(124, 111, 160, 0.20)' : 'rgba(176, 90, 122, 0.20)'}`,
+              background: 'rgba(229, 22, 76, 0.08)',
+              border: '1px solid rgba(229, 22, 76, 0.18)',
               marginBottom: '18px',
               fontSize: '0.78rem',
               color: 'var(--color-accent)',
@@ -324,9 +297,9 @@ export default function AuthPage() {
             style={{
               padding: '10px 14px',
               borderRadius: '12px',
-              background: 'rgba(176, 90, 122, 0.12)',
-              border: '1px solid rgba(176, 90, 122, 0.30)',
-              color: '#b05a7a',
+              background: 'rgba(229, 22, 76, 0.12)',
+              border: '1px solid rgba(229, 22, 76, 0.30)',
+              color: '#e5164c',
               fontSize: '0.8rem',
               marginBottom: '16px',
               display: 'flex',
@@ -361,16 +334,22 @@ export default function AuthPage() {
                   style={{
                     padding: '12px 16px',
                     borderRadius: '12px',
-                    border: '1px solid rgba(47, 43, 64, 0.16)',
-                    background: 'rgba(254, 250, 255, 0.8)',
-                    fontFamily: "'ADLaM Display', cursive",
+                    border: '1.5px solid rgba(229, 22, 76, 0.18)',
+                    background: 'rgba(255, 255, 255, 0.90)',
+                    fontFamily: "'Average Sans', sans-serif",
                     fontSize: '0.9rem',
                     color: 'var(--color-accent)',
                     outline: 'none',
-                    transition: 'border-color 0.2s',
+                    transition: 'border-color 0.2s, box-shadow 0.2s',
                   }}
-                  onFocus={e => (e.currentTarget.style.borderColor = 'var(--color-accent)')}
-                  onBlur={e => (e.currentTarget.style.borderColor = 'rgba(47, 43, 64, 0.16)')}
+                  onFocus={e => {
+                    e.currentTarget.style.borderColor = '#e5164c'
+                    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229, 22, 76, 0.16)'
+                  }}
+                  onBlur={e => {
+                    e.currentTarget.style.borderColor = 'rgba(229, 22, 76, 0.18)'
+                    e.currentTarget.style.boxShadow = 'none'
+                  }}
                 />
               </div>
             )}
@@ -391,8 +370,8 @@ export default function AuthPage() {
                     background: 'none',
                     border: 'none',
                     fontSize: '0.72rem',
-                    color: 'var(--color-accent)',
-                    opacity: 0.6,
+                    color: '#e5164c',
+                    opacity: 0.75,
                     cursor: 'pointer',
                     padding: 0,
                   }}
@@ -416,16 +395,22 @@ export default function AuthPage() {
                 style={{
                   padding: '12px 16px',
                   borderRadius: '12px',
-                  border: '1px solid rgba(47, 43, 64, 0.16)',
-                  background: 'rgba(254, 250, 255, 0.8)',
-                  fontFamily: "'ADLaM Display', cursive",
+                  border: '1.5px solid rgba(229, 22, 76, 0.18)',
+                  background: 'rgba(255, 255, 255, 0.90)',
+                  fontFamily: "'Average Sans', sans-serif",
                   fontSize: '0.9rem',
                   color: 'var(--color-accent)',
                   outline: 'none',
-                  transition: 'border-color 0.2s',
+                  transition: 'border-color 0.2s, box-shadow 0.2s',
                 }}
-                onFocus={e => (e.currentTarget.style.borderColor = 'var(--color-accent)')}
-                onBlur={e => (e.currentTarget.style.borderColor = 'rgba(47, 43, 64, 0.16)')}
+                onFocus={e => {
+                  e.currentTarget.style.borderColor = '#e5164c'
+                  e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229, 22, 76, 0.16)'
+                }}
+                onBlur={e => {
+                  e.currentTarget.style.borderColor = 'rgba(229, 22, 76, 0.18)'
+                  e.currentTarget.style.boxShadow = 'none'
+                }}
               />
             </div>
 
@@ -439,18 +424,24 @@ export default function AuthPage() {
                 padding: '13px 24px',
                 borderRadius: '12px',
                 border: 'none',
-                background: 'linear-gradient(135deg, #2f2b40 0%, #5a4a6a 50%, #7c6fa0 100%)',
+                background: 'linear-gradient(135deg, #e5164c 0%, #450717 100%)',
                 color: '#FEFAFF',
                 fontSize: '0.94rem',
                 fontWeight: 600,
-                fontFamily: "'ADLaM Display', cursive",
+                fontFamily: "'Average Sans', sans-serif",
                 letterSpacing: '0.03em',
                 cursor: submitting ? 'wait' : 'pointer',
-                boxShadow: '0 4px 18px rgba(47, 43, 64, 0.2)',
+                boxShadow: '0 4px 18px rgba(69, 7, 23, 0.28)',
                 transition: 'all 0.2s ease',
               }}
-              onMouseEnter={e => (e.currentTarget.style.transform = 'translateY(-1px)')}
-              onMouseLeave={e => (e.currentTarget.style.transform = 'translateY(0)')}
+              onMouseEnter={e => {
+                e.currentTarget.style.transform = 'translateY(-1px)'
+                e.currentTarget.style.boxShadow = '0 8px 24px rgba(229, 22, 76, 0.36)'
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.transform = 'translateY(0)'
+                e.currentTarget.style.boxShadow = '0 4px 18px rgba(69, 7, 23, 0.28)'
+              }}
             >
               {submitting
                 ? 'Verifying…'
@@ -479,11 +470,11 @@ export default function AuthPage() {
                     border: 'none',
                     padding: 0,
                     fontSize: '0.82rem',
-                    color: 'var(--color-accent)',
+                    color: '#e5164c',
                     fontWeight: 700,
                     textDecoration: 'underline',
                     cursor: 'pointer',
-                    fontFamily: "'ADLaM Display', cursive",
+                    fontFamily: "'Average Sans', sans-serif",
                   }}
                 >
                   Sign up
@@ -498,7 +489,7 @@ export default function AuthPage() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                 <label htmlFor="reg-first-name" style={{ fontSize: '0.78rem', color: 'var(--color-accent)' }}>
-                  First Name <span style={{ color: '#b05a7a' }}>*</span>
+                  First Name <span style={{ color: '#e5164c' }}>*</span>
                 </label>
                 <input
                   id="reg-first-name"
@@ -510,19 +501,28 @@ export default function AuthPage() {
                   style={{
                     padding: '11px 14px',
                     borderRadius: '12px',
-                    border: '1px solid rgba(47, 43, 64, 0.16)',
-                    background: 'rgba(254, 250, 255, 0.8)',
-                    fontFamily: "'ADLaM Display', cursive",
+                    border: '1.5px solid rgba(229, 22, 76, 0.18)',
+                    background: 'rgba(255, 255, 255, 0.90)',
+                    fontFamily: "'Average Sans', sans-serif",
                     fontSize: '0.86rem',
                     color: 'var(--color-accent)',
                     outline: 'none',
+                    transition: 'border-color 0.2s, box-shadow 0.2s',
+                  }}
+                  onFocus={e => {
+                    e.currentTarget.style.borderColor = '#e5164c'
+                    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229, 22, 76, 0.16)'
+                  }}
+                  onBlur={e => {
+                    e.currentTarget.style.borderColor = 'rgba(229, 22, 76, 0.18)'
+                    e.currentTarget.style.boxShadow = 'none'
                   }}
                 />
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                 <label htmlFor="reg-last-name" style={{ fontSize: '0.78rem', color: 'var(--color-accent)' }}>
-                  Last Name <span style={{ color: '#b05a7a' }}>*</span>
+                  Last Name <span style={{ color: '#e5164c' }}>*</span>
                 </label>
                 <input
                   id="reg-last-name"
@@ -534,12 +534,21 @@ export default function AuthPage() {
                   style={{
                     padding: '11px 14px',
                     borderRadius: '12px',
-                    border: '1px solid rgba(47, 43, 64, 0.16)',
-                    background: 'rgba(254, 250, 255, 0.8)',
-                    fontFamily: "'ADLaM Display', cursive",
+                    border: '1.5px solid rgba(229, 22, 76, 0.18)',
+                    background: 'rgba(255, 255, 255, 0.90)',
+                    fontFamily: "'Average Sans', sans-serif",
                     fontSize: '0.86rem',
                     color: 'var(--color-accent)',
                     outline: 'none',
+                    transition: 'border-color 0.2s, box-shadow 0.2s',
+                  }}
+                  onFocus={e => {
+                    e.currentTarget.style.borderColor = '#e5164c'
+                    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229, 22, 76, 0.16)'
+                  }}
+                  onBlur={e => {
+                    e.currentTarget.style.borderColor = 'rgba(229, 22, 76, 0.18)'
+                    e.currentTarget.style.boxShadow = 'none'
                   }}
                 />
               </div>
@@ -548,7 +557,7 @@ export default function AuthPage() {
             {/* Username (Required) */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
               <label htmlFor="reg-username" style={{ fontSize: '0.78rem', color: 'var(--color-accent)' }}>
-                Username <span style={{ color: '#b05a7a' }}>*</span>
+                Username <span style={{ color: '#e5164c' }}>*</span>
               </label>
               <input
                 id="reg-username"
@@ -560,12 +569,21 @@ export default function AuthPage() {
                 style={{
                   padding: '11px 14px',
                   borderRadius: '12px',
-                  border: '1px solid rgba(47, 43, 64, 0.16)',
-                  background: 'rgba(254, 250, 255, 0.8)',
-                  fontFamily: "'ADLaM Display', cursive",
+                  border: '1.5px solid rgba(229, 22, 76, 0.18)',
+                  background: 'rgba(255, 255, 255, 0.90)',
+                  fontFamily: "'Average Sans', sans-serif",
                   fontSize: '0.86rem',
                   color: 'var(--color-accent)',
                   outline: 'none',
+                  transition: 'border-color 0.2s, box-shadow 0.2s',
+                }}
+                onFocus={e => {
+                  e.currentTarget.style.borderColor = '#e5164c'
+                  e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229, 22, 76, 0.16)'
+                }}
+                onBlur={e => {
+                  e.currentTarget.style.borderColor = 'rgba(229, 22, 76, 0.18)'
+                  e.currentTarget.style.boxShadow = 'none'
                 }}
               />
             </div>
@@ -574,7 +592,7 @@ export default function AuthPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <label htmlFor="reg-password" style={{ fontSize: '0.78rem', color: 'var(--color-accent)' }}>
-                  Password <span style={{ color: '#b05a7a' }}>*</span>
+                  Password <span style={{ color: '#e5164c' }}>*</span>
                 </label>
                 <button
                   type="button"
@@ -583,8 +601,8 @@ export default function AuthPage() {
                     background: 'none',
                     border: 'none',
                     fontSize: '0.72rem',
-                    color: 'var(--color-accent)',
-                    opacity: 0.6,
+                    color: '#e5164c',
+                    opacity: 0.75,
                     cursor: 'pointer',
                     padding: 0,
                   }}
@@ -602,12 +620,21 @@ export default function AuthPage() {
                 style={{
                   padding: '11px 14px',
                   borderRadius: '12px',
-                  border: '1px solid rgba(47, 43, 64, 0.16)',
-                  background: 'rgba(254, 250, 255, 0.8)',
-                  fontFamily: "'ADLaM Display', cursive",
+                  border: '1.5px solid rgba(229, 22, 76, 0.18)',
+                  background: 'rgba(255, 255, 255, 0.90)',
+                  fontFamily: "'Average Sans', sans-serif",
                   fontSize: '0.86rem',
                   color: 'var(--color-accent)',
                   outline: 'none',
+                  transition: 'border-color 0.2s, box-shadow 0.2s',
+                }}
+                onFocus={e => {
+                  e.currentTarget.style.borderColor = '#e5164c'
+                  e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229, 22, 76, 0.16)'
+                }}
+                onBlur={e => {
+                  e.currentTarget.style.borderColor = 'rgba(229, 22, 76, 0.18)'
+                  e.currentTarget.style.boxShadow = 'none'
                 }}
               />
             </div>
@@ -627,12 +654,21 @@ export default function AuthPage() {
                   style={{
                     padding: '11px 14px',
                     borderRadius: '12px',
-                    border: '1px solid rgba(47, 43, 64, 0.14)',
-                    background: 'rgba(254, 250, 255, 0.8)',
-                    fontFamily: "'ADLaM Display', cursive",
+                    border: '1.5px solid rgba(229, 22, 76, 0.16)',
+                    background: 'rgba(255, 255, 255, 0.90)',
+                    fontFamily: "'Average Sans', sans-serif",
                     fontSize: '0.86rem',
                     color: 'var(--color-accent)',
                     outline: 'none',
+                    transition: 'border-color 0.2s, box-shadow 0.2s',
+                  }}
+                  onFocus={e => {
+                    e.currentTarget.style.borderColor = '#e5164c'
+                    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229, 22, 76, 0.16)'
+                  }}
+                  onBlur={e => {
+                    e.currentTarget.style.borderColor = 'rgba(229, 22, 76, 0.16)'
+                    e.currentTarget.style.boxShadow = 'none'
                   }}
                 />
               </div>
@@ -650,12 +686,21 @@ export default function AuthPage() {
                   style={{
                     padding: '11px 14px',
                     borderRadius: '12px',
-                    border: '1px solid rgba(47, 43, 64, 0.14)',
-                    background: 'rgba(254, 250, 255, 0.8)',
-                    fontFamily: "'ADLaM Display', cursive",
+                    border: '1.5px solid rgba(229, 22, 76, 0.16)',
+                    background: 'rgba(255, 255, 255, 0.90)',
+                    fontFamily: "'Average Sans', sans-serif",
                     fontSize: '0.86rem',
                     color: 'var(--color-accent)',
                     outline: 'none',
+                    transition: 'border-color 0.2s, box-shadow 0.2s',
+                  }}
+                  onFocus={e => {
+                    e.currentTarget.style.borderColor = '#e5164c'
+                    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229, 22, 76, 0.16)'
+                  }}
+                  onBlur={e => {
+                    e.currentTarget.style.borderColor = 'rgba(229, 22, 76, 0.16)'
+                    e.currentTarget.style.boxShadow = 'none'
                   }}
                 />
               </div>
@@ -669,8 +714,8 @@ export default function AuthPage() {
                 gap: '10px',
                 padding: '10px 12px',
                 borderRadius: '12px',
-                background: 'rgba(47, 43, 64, 0.04)',
-                border: '1px solid rgba(47, 43, 64, 0.08)',
+                background: 'rgba(69, 7, 23, 0.04)',
+                border: '1px solid rgba(229, 22, 76, 0.12)',
                 marginTop: '2px',
               }}
             >
@@ -682,7 +727,7 @@ export default function AuthPage() {
                 style={{
                   marginTop: '3px',
                   cursor: 'pointer',
-                  accentColor: 'var(--color-accent)',
+                  accentColor: '#e5164c',
                   width: '16px',
                   height: '16px',
                 }}
@@ -706,17 +751,17 @@ export default function AuthPage() {
                     background: 'none',
                     border: 'none',
                     padding: 0,
-                    color: 'var(--color-accent)',
+                    color: '#e5164c',
                     fontWeight: 700,
                     textDecoration: 'underline',
                     cursor: 'pointer',
-                    fontFamily: "'ADLaM Display', cursive",
+                    fontFamily: "'Average Sans', sans-serif",
                     fontSize: '0.78rem',
                   }}
                 >
                   Standard Level Privacy Policy
                 </button>{' '}
-                <span style={{ color: '#b05a7a' }}>*</span>
+                <span style={{ color: '#e5164c' }}>*</span>
                 <span style={{ display: 'block', opacity: 0.65, fontSize: '0.72rem', marginTop: '2px' }}>
                   Ensures personal shifts & notes stay private and requires mutual consent for calendar sync.
                 </span>
@@ -733,18 +778,24 @@ export default function AuthPage() {
                 padding: '13px 24px',
                 borderRadius: '12px',
                 border: 'none',
-                background: 'linear-gradient(135deg, #2f2b40 0%, #5a4a6a 50%, #7c6fa0 100%)',
+                background: 'linear-gradient(135deg, #e5164c 0%, #450717 100%)',
                 color: '#FEFAFF',
                 fontSize: '0.94rem',
                 fontWeight: 600,
-                fontFamily: "'ADLaM Display', cursive",
+                fontFamily: "'Average Sans', sans-serif",
                 letterSpacing: '0.03em',
                 cursor: submitting ? 'wait' : 'pointer',
-                boxShadow: '0 4px 18px rgba(47, 43, 64, 0.2)',
+                boxShadow: '0 4px 18px rgba(69, 7, 23, 0.28)',
                 transition: 'all 0.2s ease',
               }}
-              onMouseEnter={e => (e.currentTarget.style.transform = 'translateY(-1px)')}
-              onMouseLeave={e => (e.currentTarget.style.transform = 'translateY(0)')}
+              onMouseEnter={e => {
+                e.currentTarget.style.transform = 'translateY(-1px)'
+                e.currentTarget.style.boxShadow = '0 8px 24px rgba(229, 22, 76, 0.36)'
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.transform = 'translateY(0)'
+                e.currentTarget.style.boxShadow = '0 4px 18px rgba(69, 7, 23, 0.28)'
+              }}
             >
               {submitting ? 'Creating account…' : 'Confirm Registration & Enter ✨'}
             </button>
@@ -770,7 +821,7 @@ export default function AuthPage() {
                   fontWeight: 700,
                   textDecoration: 'underline',
                   cursor: 'pointer',
-                  fontFamily: "'ADLaM Display', cursive",
+                  fontFamily: "'Average Sans', sans-serif",
                 }}
               >
                 Log in

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import PrivacyPolicyModal from './PrivacyPolicyModal'
 
@@ -11,43 +12,54 @@ export default function MyAccountModal({ isOpen, onClose }: MyAccountModalProps)
   const { currentUser } = useAuth()
   const [isPolicyOpen, setIsPolicyOpen] = useState(false)
 
-  if (!isOpen || !currentUser) return null
-
-  const roleEmoji = currentUser.role === 'admin' ? '👑' : currentUser.role === 'pookie' ? '🩷' : '👤'
-  const roleTitle = currentUser.role === 'admin' ? 'Administrator' : currentUser.role === 'pookie' ? 'Pookie (Partner)' : 'JTTOU User'
+  const roleEmoji = currentUser?.role === 'admin' ? '👑' : currentUser?.role === 'pookie' ? '🩷' : '👤'
+  const roleTitle = currentUser?.role === 'admin' ? 'Administrator' : currentUser?.role === 'pookie' ? 'Pookie (Partner)' : 'JTTOU User'
 
   return (
     <>
-      <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 100,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '20px',
-        backgroundColor: 'rgba(47, 43, 64, 0.45)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
-        animation: 'fadeIn 0.2s ease',
-      }}
-      onClick={onClose}
-    >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: '440px',
-          background: 'rgba(254, 250, 255, 0.95)',
-          borderRadius: '24px',
-          padding: '28px 28px',
-          border: '1px solid rgba(47, 43, 64, 0.12)',
-          boxShadow: '0 16px 48px rgba(47, 43, 64, 0.2)',
-          fontFamily: "'ADLaM Display', cursive",
-          position: 'relative',
-        }}
-        onClick={e => e.stopPropagation()}
-      >
+      <AnimatePresence>
+        {isOpen && currentUser && (
+          <motion.div
+            key="my-account-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 100,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '20px',
+              backgroundColor: 'rgba(69, 7, 23, 0.28)',
+              backdropFilter: 'blur(8px)',
+              WebkitBackdropFilter: 'blur(8px)',
+            }}
+            onClick={onClose}
+          >
+            <motion.div
+              key="my-account-card"
+              initial={{ opacity: 0, scale: 0.95, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 14 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              style={{
+                width: '100%',
+                maxWidth: '440px',
+                background: 'rgba(199, 146, 158, 0.45)',
+                backdropFilter: 'blur(20px)',
+                WebkitBackdropFilter: 'blur(20px)',
+                borderRadius: '24px',
+                padding: '28px 28px',
+                border: '1px solid rgba(229, 22, 76, 0.16)',
+                boxShadow: '0 16px 48px rgba(69, 7, 23, 0.2)',
+                fontFamily: "'Average Sans', sans-serif",
+                position: 'relative',
+              }}
+              onClick={e => e.stopPropagation()}
+            >
         {/* Close button */}
         <button
           onClick={onClose}
@@ -78,8 +90,8 @@ export default function MyAccountModal({ isOpen, onClose }: MyAccountModalProps)
               width: '56px',
               height: '56px',
               borderRadius: '16px',
-              background: 'rgba(47, 43, 64, 0.08)',
-              border: '1px solid rgba(47, 43, 64, 0.12)',
+              background: 'rgba(69, 7, 23, 0.08)',
+              border: '1px solid rgba(69, 7, 23, 0.12)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -101,13 +113,13 @@ export default function MyAccountModal({ isOpen, onClose }: MyAccountModalProps)
         {/* Account Details Box */}
         <div
           style={{
-            background: 'rgba(47, 43, 64, 0.04)',
+            background: 'rgba(69, 7, 23, 0.04)',
             borderRadius: '16px',
             padding: '16px',
             display: 'flex',
             flexDirection: 'column',
             gap: '12px',
-            border: '1px solid rgba(47, 43, 64, 0.08)',
+            border: '1px solid rgba(69, 7, 23, 0.08)',
             marginBottom: '20px',
           }}
         >
@@ -158,7 +170,7 @@ export default function MyAccountModal({ isOpen, onClose }: MyAccountModalProps)
                   textDecoration: 'underline',
                   cursor: 'pointer',
                   padding: 0,
-                  fontFamily: "'ADLaM Display', cursive",
+                  fontFamily: "'Average Sans', sans-serif",
                 }}
               >
                 View
@@ -188,7 +200,7 @@ export default function MyAccountModal({ isOpen, onClose }: MyAccountModalProps)
             border: 'none',
             background: 'var(--color-accent)',
             color: '#FEFAFF',
-            fontFamily: "'ADLaM Display', cursive",
+            fontFamily: "'Average Sans', sans-serif",
             fontSize: '0.88rem',
             cursor: 'pointer',
             transition: 'opacity 0.2s',
@@ -198,8 +210,10 @@ export default function MyAccountModal({ isOpen, onClose }: MyAccountModalProps)
         >
           Close
         </button>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
+        )}
+      </AnimatePresence>
 
     {/* User's Standard Level Privacy Policy Modal */}
     <PrivacyPolicyModal
