@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion'
+import { X, ShieldCheck, Lock, Users, Sun, Database } from 'lucide-react'
 import type { UserProfile } from '../types/auth'
 
 interface PrivacyPolicyModalProps {
@@ -98,7 +99,7 @@ export default function PrivacyPolicyModal({
           onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
           onMouseLeave={e => (e.currentTarget.style.opacity = '0.5')}
         >
-          ✕
+          <X size={16} strokeWidth={2.2} />
         </button>
 
         {/* Modal Header */}
@@ -117,7 +118,7 @@ export default function PrivacyPolicyModal({
               marginBottom: '10px',
             }}
           >
-            <span>🛡️</span>
+            <ShieldCheck size={14} strokeWidth={2.1} color="#e5164c" />
             <span>Standard Level Privacy Tier</span>
           </div>
 
@@ -155,7 +156,7 @@ export default function PrivacyPolicyModal({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <span style={{ fontSize: '1.1rem' }}>🔒</span>
+              <Lock size={15} strokeWidth={2.1} color="#e5164c" />
               <strong style={{ color: 'var(--color-accent)', fontSize: '0.88rem' }}>
                 1. Isolation of Personal Shifts & Private Notes
               </strong>
@@ -175,7 +176,7 @@ export default function PrivacyPolicyModal({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <span style={{ fontSize: '1.1rem' }}>🤝</span>
+              <Users size={15} strokeWidth={2.1} color="#450717" />
               <strong style={{ color: 'var(--color-accent)', fontSize: '0.88rem' }}>
                 2. Consensual Peer-to-Peer Calendar Synchronization
               </strong>
@@ -195,7 +196,7 @@ export default function PrivacyPolicyModal({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <span style={{ fontSize: '1.1rem' }}>🌤️</span>
+              <Sun size={15} strokeWidth={2.1} color="#450717" />
               <strong style={{ color: 'var(--color-accent)', fontSize: '0.88rem' }}>
                 3. Weather & Location Transparency
               </strong>
@@ -215,7 +216,7 @@ export default function PrivacyPolicyModal({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <span style={{ fontSize: '1.1rem' }}>🗃️</span>
+              <Database size={15} strokeWidth={2.1} color="#450717" />
               <strong style={{ color: 'var(--color-accent)', fontSize: '0.88rem' }}>
                 4. Data Ownership & Disconnection Rights
               </strong>

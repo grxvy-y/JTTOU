@@ -1,10 +1,12 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { AlertTriangle } from 'lucide-react'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { useSmoothScroll } from './hooks'
 import Navbar from './components/Navbar'
 import FileDropZone from './components/FileDropZone'
 import Calendar from './components/Calendar'
 import AuthPage from './components/AuthPage'
+import { RoleIcon } from './components/Icons'
 
 interface ErrorBoundaryProps {
   children: ReactNode
@@ -53,7 +55,9 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             maxWidth: '480px',
             width: '100%',
           }}>
-            <span style={{ fontSize: '40px', display: 'block', marginBottom: '12px' }}>⚠️</span>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
+              <AlertTriangle size={36} strokeWidth={2} color="#e5164c" />
+            </div>
             <h2 style={{ margin: '0 0 10px 0', fontSize: '1.25rem', fontFamily: "'Rammetto One', cursive", color: '#450717' }}>Something went wrong</h2>
             <p style={{ margin: '0 0 20px 0', fontSize: '0.85rem', color: '#000000', opacity: 0.8 }}>
               {this.state.error?.message || 'An unexpected error occurred.'}
@@ -95,10 +99,10 @@ function AppContent() {
 
   const roleBadgeText =
     currentUser.role === 'admin'
-      ? '👑 Master Admin Mode • Shared Calendar'
+      ? 'Master Admin Mode • Shared Calendar'
       : currentUser.role === 'pookie'
-      ? '🩷 Pookie Mode • Synced with Admin'
-      : `👤 ${currentUser.firstName}'s Calendar • Previewing Admin's Busy Days`
+      ? 'Pookie Mode • Synced with Admin'
+      : `${currentUser.firstName}'s Calendar • Previewing Admin's Busy Days`
 
   return (
     <div
@@ -190,6 +194,7 @@ function AppContent() {
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
+              gap: '7px',
               padding: '5px 16px',
               borderRadius: '999px',
               background: 'rgba(199, 146, 158, 0.88)',
@@ -203,7 +208,8 @@ function AppContent() {
               margin: '2px auto 0',
             }}
           >
-            {roleBadgeText}
+            <RoleIcon role={currentUser.role} size={14} />
+            <span>{roleBadgeText}</span>
           </div>
         </div>
 

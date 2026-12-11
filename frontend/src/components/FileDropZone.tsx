@@ -1,4 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import {
+  Image as ImageIcon,
+  FileText,
+  FileSpreadsheet,
+  Archive,
+  Paperclip,
+  UploadCloud,
+  FolderOpen,
+  Sparkles,
+  Heart,
+  X,
+  FileWarning,
+} from 'lucide-react'
 import { uploadFiles, type UploadSummary } from '../services/api'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -12,7 +26,7 @@ interface FileEntry {
 
 interface FileIdentity {
   label: string   // human-readable category
-  icon:  string   // emoji shorthand
+  kind:  'image' | 'pdf' | 'text' | 'sheet' | 'doc' | 'archive' | 'unknown'
   color: string   // accent colour for badge
 }
 
@@ -25,18 +39,30 @@ function identifyFile(file: File): FileIdentity {
   const ext = name.split('.').pop()?.toLowerCase() ?? ''
 
   if (type.startsWith('image/') || ['jpg', 'jpeg', 'png', 'webp', 'jfif', 'pjpeg', 'gif', 'bmp', 'svg'].includes(ext))
-    return { label: 'Image',       icon: '🖼️',  color: '#7c6fa0' }
+    return { label: 'Image',       kind: 'image',   color: '#450717' }
   if (type === 'application/pdf' || ext === 'pdf')
-    return { label: 'PDF',         icon: '📄',  color: '#b05a7a' }
+    return { label: 'PDF',         kind: 'pdf',     color: '#e5164c' }
   if (type.startsWith('text/') || ['txt', 'md', 'csv'].includes(ext))
-    return { label: 'Text file',   icon: '📝',  color: '#5a8a6a' }
+    return { label: 'Text file',   kind: 'text',    color: '#450717' }
   if (['xls','xlsx'].includes(ext) || type.includes('spreadsheet'))
-    return { label: 'Spreadsheet', icon: '📊',  color: '#5a7aaa' }
+    return { label: 'Spreadsheet', kind: 'sheet',   color: '#450717' }
   if (['doc','docx'].includes(ext) || type.includes('word'))
-    return { label: 'Document',    icon: '📃',  color: '#8a6a40' }
+    return { label: 'Document',    kind: 'doc',     color: '#450717' }
   if (['zip','rar','7z','tar','gz'].includes(ext))
-    return { label: 'Archive',     icon: '📦',  color: '#6a5a8a' }
-  return   { label: 'Unknown',    icon: '📎',  color: '#888' }
+    return { label: 'Archive',     kind: 'archive', color: '#450717' }
+  return   { label: 'Unknown',     kind: 'unknown', color: '#450717' }
+}
+
+function FileTypeIcon({ kind, color, size = 18 }: { kind: FileIdentity['kind']; color: string; size?: number }) {
+  switch (kind) {
+    case 'image':   return <ImageIcon size={size} strokeWidth={2} color={color} />
+    case 'pdf':
+    case 'text':
+    case 'doc':     return <FileText size={size} strokeWidth={2} color={color} />
+    case 'sheet':   return <FileSpreadsheet size={size} strokeWidth={2} color={color} />
+    case 'archive': return <Archive size={size} strokeWidth={2} color={color} />
+    default:        return <Paperclip size={size} strokeWidth={2} color={color} />
+  }
 }
 
 function formatBytes(bytes: number): string {
@@ -74,6 +100,10 @@ export default function FileDropZone() {
   const [uploadStatus, setUploadStatus] = useState<UploadStatus>('idle')
   const [uploadProgress, setUploadProgress] = useState({ completed: 0, total: 0, currentFile: '' })
   const [uploadSummary, setUploadSummary] = useState<UploadSummary | null>(null)
+  const [mixedErrorModal, setMixedErrorModal] = useState<{
+    failedFiles: { filename: string; error: string }[]
+    succeededCount: number
+  } | null>(null)
 
   // Build a FileEntry from a raw File
   const buildEntry = useCallback((file: File): FileEntry => {
@@ -98,6 +128,7 @@ export default function FileDropZone() {
     // Reset upload status and summary when new files are dropped!
     setUploadStatus('idle')
     setUploadSummary(null)
+    setMixedErrorModal(null)
   }, [buildEntry])
 
   // Support ?demo=1 query parameter to demonstrate / test the layout transition and right panel
@@ -127,6 +158,7 @@ export default function FileDropZone() {
     setEntries([])
     setUploadStatus('idle')
     setUploadSummary(null)
+    setMixedErrorModal(null)
   }
 
   // Submit / upload all files
@@ -135,6 +167,7 @@ export default function FileDropZone() {
 
     setUploadStatus('uploading')
     setUploadSummary(null)
+    setMixedErrorModal(null)
     setUploadProgress({ completed: 0, total: entries.length, currentFile: '' })
 
     try {
@@ -145,6 +178,17 @@ export default function FileDropZone() {
 
       setUploadSummary(summary)
       setUploadStatus(summary.failedCount > 0 && summary.successCount === 0 ? 'error' : 'done')
+
+      const failedResults = summary.results.filter(r => r.error)
+      if (summary.successCount > 0 && failedResults.length > 0) {
+        setMixedErrorModal({
+          failedFiles: failedResults.map(r => ({
+            filename: r.filename,
+            error: r.error || 'This file does not appear to be a schedule image.',
+          })),
+          succeededCount: summary.successCount,
+        })
+      }
 
       // If all succeeded, clear entries after a brief delay so user sees the summary
       if (summary.failedCount === 0) {
@@ -305,7 +349,7 @@ export default function FileDropZone() {
               lineHeight: 1.15,
               transition: `font-size 0.6s ${ease}`,
             }}>
-              Upload screenshot(s)
+              Upload Screenshot(s)
             </h1>
             <p style={{
               fontSize: hasFiles ? '0.88rem' : '1rem',
@@ -317,7 +361,7 @@ export default function FileDropZone() {
               margin: 0,
               transition: `font-size 0.6s ${ease}`,
             }}>
-              Drop your schedule screenshots/files here — the AI will read them and extract for pookie 🩷
+              Drop your schedule screenshots/files here — the AI will read them and extract them for you!
             </p>
           </div>
 
@@ -337,13 +381,14 @@ export default function FileDropZone() {
             <div style={{
               width: hasFiles ? '48px' : '64px', height: hasFiles ? '48px' : '64px',
               borderRadius: hasFiles ? '12px' : '16px',
-              background: 'rgba(47,43,64,0.08)',
+              background: 'rgba(69, 7, 23, 0.08)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: hasFiles ? '22px' : '28px',
               transition: `all 0.3s ${ease}`,
               transform: dragging ? 'scale(1.12)' : 'scale(1)',
             }}>
-              {dragging ? '📂' : '📁'}
+              {dragging
+                ? <FolderOpen size={hasFiles ? 22 : 28} strokeWidth={2} color="#e5164c" />
+                : <UploadCloud size={hasFiles ? 22 : 28} strokeWidth={2} color="#450717" />}
             </div>
 
             <p style={{ margin: 0, fontFamily: "'Average Sans', sans-serif", fontSize: hasFiles ? '0.92rem' : '1.05rem', color: '#000000', fontWeight: 600, transition: `font-size 0.5s ${ease}` }}>
@@ -498,12 +543,12 @@ export default function FileDropZone() {
             {/* ── Upload summary (success/error) ── */}
             {uploadSummary && uploadStatus !== 'uploading' && (
               <div style={{
-                padding: '14px 16px',
+                padding: '12px 16px',
                 borderRadius: '12px',
                 background: uploadStatus === 'error'
                   ? 'rgba(229, 22, 76, 0.12)'
                   : 'rgba(69, 7, 23, 0.10)',
-                border: `1px solid ${uploadStatus === 'error' ? 'rgba(229, 22, 76, 0.30)' : 'rgba(69, 7, 23, 0.25)'}`,
+                border: `1px solid ${uploadStatus === 'error' ? 'rgba(229, 22, 76, 0.32)' : 'rgba(69, 7, 23, 0.25)'}`,
                 display: 'flex', flexDirection: 'column', gap: '4px',
               }}>
                 <span style={{
@@ -512,18 +557,25 @@ export default function FileDropZone() {
                   fontWeight: 600,
                 }}>
                   {uploadStatus === 'error'
-                    ? '⚠️ Upload failed'
-                    : `✨ ${uploadSummary.totalShifts} date${uploadSummary.totalShifts !== 1 ? 's' : ''} extracted`
+                    ? 'Please add a schedule image'
+                    : <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><Sparkles size={14} strokeWidth={2} color="#e5164c" /> {uploadSummary.totalShifts} date{uploadSummary.totalShifts !== 1 ? 's' : ''} extracted</span>
                   }
                 </span>
-                {uploadSummary.totalDaysOff > 0 && uploadStatus === 'done' && (
-                  <span style={{ fontSize: '0.74rem', color: '#000000', opacity: 0.75 }}>
-                    Including {uploadSummary.totalDaysOff} day{uploadSummary.totalDaysOff !== 1 ? 's' : ''} off 🩷
+                {uploadStatus === 'error' && (
+                  <span style={{ fontSize: '0.74rem', color: '#000000', opacity: 0.78, lineHeight: 1.45 }}>
+                    {uploadSummary.totalFiles === 1
+                      ? 'This file does not look like a work schedule or calendar. Kindly upload a schedule image to continue.'
+                      : 'None of the selected files matched a work schedule. Kindly add a schedule image to continue.'}
                   </span>
                 )}
-                {uploadSummary.failedCount > 0 && (
-                  <span style={{ fontSize: '0.74rem', color: '#e5164c', opacity: 0.9 }}>
-                    {uploadSummary.failedCount} file{uploadSummary.failedCount !== 1 ? 's' : ''} failed
+                {uploadSummary.totalDaysOff > 0 && uploadStatus === 'done' && (
+                  <span style={{ fontSize: '0.74rem', color: '#000000', opacity: 0.75, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                    Including {uploadSummary.totalDaysOff} day{uploadSummary.totalDaysOff !== 1 ? 's' : ''} off <Heart size={12} strokeWidth={2.1} color="#e5164c" fill="#e5164c" />
+                  </span>
+                )}
+                {uploadSummary.failedCount > 0 && uploadStatus !== 'error' && (
+                  <span style={{ fontSize: '0.74rem', color: '#e5164c', opacity: 0.95 }}>
+                    {uploadSummary.failedCount} non-schedule file{uploadSummary.failedCount !== 1 ? 's' : ''} skipped
                   </span>
                 )}
               </div>
@@ -649,7 +701,7 @@ export default function FileDropZone() {
                   </>
                 ) : (
                   <>
-                    ✨ Confirm & Analyze
+                    <Sparkles size={15} strokeWidth={2} /> Confirm & Analyze
                   </>
                 )}
               </button>
@@ -657,6 +709,141 @@ export default function FileDropZone() {
           </div>
         )}
       </section>
+
+      {/* ── Mixed-batch non-schedule error pop-up ── */}
+      <AnimatePresence>
+        {mixedErrorModal && (
+          <motion.div
+            key="fdz-mixed-error-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setMixedErrorModal(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 120,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '20px',
+              backgroundColor: 'rgba(69, 7, 23, 0.28)',
+              backdropFilter: 'blur(8px)',
+              WebkitBackdropFilter: 'blur(8px)',
+            }}
+          >
+            <motion.div
+              key="fdz-mixed-error-card"
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="fdz-mixed-error-title"
+              initial={{ opacity: 0, scale: 0.95, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              onClick={e => e.stopPropagation()}
+              style={{
+                width: '100%',
+                maxWidth: '440px',
+                background: 'rgba(199, 146, 158, 0.45)',
+                backdropFilter: 'blur(20px)',
+                WebkitBackdropFilter: 'blur(20px)',
+                borderRadius: '24px',
+                padding: '24px 26px',
+                border: '1px solid rgba(229, 22, 76, 0.32)',
+                boxShadow: '0 20px 50px rgba(69, 7, 23, 0.22)',
+                fontFamily: "'Average Sans', sans-serif",
+                color: '#000000',
+                position: 'relative',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '14px',
+                textAlign: 'left',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
+                <div>
+                  <p style={{ margin: 0, fontSize: '0.68rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: '#e5164c', fontWeight: 700 }}>
+                    File Validation Notice
+                  </p>
+                  <h2 id="fdz-mixed-error-title" style={{ margin: '4px 0 0', fontSize: '1.1rem', fontFamily: "'Rammetto One', cursive", color: '#450717' }}>
+                    Non-Schedule File Detected
+                  </h2>
+                </div>
+                <button
+                  onClick={() => setMixedErrorModal(null)}
+                  aria-label="Close error popup"
+                  style={{
+                    background: 'rgba(69, 7, 23, 0.08)',
+                    border: 'none',
+                    borderRadius: '8px',
+                    width: '30px',
+                    height: '30px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    color: '#450717',
+                    fontSize: '14px',
+                    flexShrink: 0,
+                  }}
+                >
+                  <X size={15} strokeWidth={2.2} />
+                </button>
+              </div>
+
+              <p style={{ margin: 0, fontSize: '0.82rem', color: '#000000', opacity: 0.85, lineHeight: 1.5 }}>
+                Your valid schedule{mixedErrorModal.succeededCount > 1 ? 's were' : ' was'} processed, but the following file{mixedErrorModal.failedFiles.length > 1 ? 's could not be read as a schedule' : ' could not be read as a schedule'}:
+              </p>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '200px', overflowY: 'auto' }}>
+                {mixedErrorModal.failedFiles.map((item, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: '12px',
+                      background: 'rgba(219, 184, 190, 0.45)',
+                      border: '1px solid rgba(229, 22, 76, 0.28)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '4px',
+                    }}
+                  >
+                    <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#e5164c', wordBreak: 'break-word', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <FileWarning size={14} strokeWidth={2.1} /> {item.filename}
+                    </span>
+                    <span style={{ fontSize: '0.76rem', color: '#000000', opacity: 0.85, lineHeight: 1.4 }}>
+                      {item.error}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '4px' }}>
+                <button
+                  onClick={() => setMixedErrorModal(null)}
+                  style={{
+                    padding: '9px 20px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    background: 'linear-gradient(135deg, #e5164c 0%, #450717 100%)',
+                    color: '#ffffff',
+                    fontFamily: "'Average Sans', sans-serif",
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 16px rgba(229, 22, 76, 0.28)',
+                  }}
+                >
+                  Got it
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   )
 }
@@ -696,11 +883,10 @@ function FileCard({ entry, onRemove, disabled }: { entry: FileEntry; onRemove: (
       ) : (
         <div style={{
           width: '40px', height: '40px', borderRadius: '8px', flexShrink: 0,
-          background: `${identified.color}18`,
+          background: `${identified.color}14`,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: '20px',
         }}>
-          {identified.icon}
+          <FileTypeIcon kind={identified.kind} color={identified.color} size={18} />
         </div>
       )}
 
@@ -717,14 +903,14 @@ function FileCard({ entry, onRemove, disabled }: { entry: FileEntry; onRemove: (
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           {/* Type badge */}
           <span style={{
-            display: 'inline-flex', alignItems: 'center', gap: '3px',
+            display: 'inline-flex', alignItems: 'center', gap: '4px',
             fontSize: '0.64rem', fontWeight: 600, letterSpacing: '0.04em',
             color: identified.color,
-            background: `${identified.color}18`,
-            border: `1px solid ${identified.color}30`,
+            background: `${identified.color}14`,
+            border: `1px solid ${identified.color}28`,
             padding: '1px 7px', borderRadius: '999px',
           }}>
-            {identified.icon} {identified.label}
+            <FileTypeIcon kind={identified.kind} color={identified.color} size={11} /> {identified.label}
           </span>
           {/* File size */}
           <span style={{ fontSize: '0.68rem', color: 'var(--color-text)', opacity: 0.5 }}>
@@ -741,15 +927,16 @@ function FileCard({ entry, onRemove, disabled }: { entry: FileEntry; onRemove: (
         style={{
           background: 'none', border: 'none',
           cursor: disabled ? 'not-allowed' : 'pointer',
-          color: 'var(--color-accent)', opacity: disabled ? 0.15 : 0.35, fontSize: '16px',
-          lineHeight: 1, padding: '4px', borderRadius: '6px',
+          color: '#450717', opacity: disabled ? 0.15 : 0.45,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: '4px', borderRadius: '6px',
           transition: 'opacity 0.15s',
           flexShrink: 0,
         }}
-        onMouseEnter={e => !disabled && (e.currentTarget.style.opacity = '0.8')}
-        onMouseLeave={e => !disabled && (e.currentTarget.style.opacity = '0.35')}
+        onMouseEnter={e => !disabled && (e.currentTarget.style.opacity = '0.9')}
+        onMouseLeave={e => !disabled && (e.currentTarget.style.opacity = '0.45')}
       >
-        ✕
+        <X size={15} strokeWidth={2.2} />
       </button>
     </div>
   )

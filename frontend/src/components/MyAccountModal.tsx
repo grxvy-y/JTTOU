@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { X, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import PrivacyPolicyModal from './PrivacyPolicyModal'
+import { RoleIcon } from './Icons'
 
 interface MyAccountModalProps {
   isOpen: boolean
@@ -12,7 +14,6 @@ export default function MyAccountModal({ isOpen, onClose }: MyAccountModalProps)
   const { currentUser } = useAuth()
   const [isPolicyOpen, setIsPolicyOpen] = useState(false)
 
-  const roleEmoji = currentUser?.role === 'admin' ? '👑' : currentUser?.role === 'pookie' ? '🩷' : '👤'
   const roleTitle = currentUser?.role === 'admin' ? 'Administrator' : currentUser?.role === 'pookie' ? 'Pookie (Partner)' : 'JTTOU User'
 
   return (
@@ -80,7 +81,7 @@ export default function MyAccountModal({ isOpen, onClose }: MyAccountModalProps)
           onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
           onMouseLeave={e => (e.currentTarget.style.opacity = '0.5')}
         >
-          ✕
+          <X size={16} strokeWidth={2.2} />
         </button>
 
         {/* Header with avatar */}
@@ -95,10 +96,9 @@ export default function MyAccountModal({ isOpen, onClose }: MyAccountModalProps)
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '28px',
             }}
           >
-            {roleEmoji}
+            <RoleIcon role={currentUser.role} size={26} />
           </div>
           <div>
             <h2 style={{ margin: 0, fontSize: '1.25rem', color: 'var(--color-accent)' }}>
@@ -125,7 +125,7 @@ export default function MyAccountModal({ isOpen, onClose }: MyAccountModalProps)
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem' }}>
             <span style={{ color: 'var(--color-text)', opacity: 0.6 }}>Role</span>
-            <span style={{ color: 'var(--color-accent)', fontWeight: 600 }}>{roleTitle} {roleEmoji}</span>
+            <span style={{ color: 'var(--color-accent)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>{roleTitle} <RoleIcon role={currentUser.role} size={14} /></span>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem' }}>
@@ -158,7 +158,7 @@ export default function MyAccountModal({ isOpen, onClose }: MyAccountModalProps)
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem' }}>
             <span style={{ color: 'var(--color-text)', opacity: 0.6 }}>Privacy Policy</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ color: '#5a8a6a', fontWeight: 600 }}>Standard Level 🛡️</span>
+              <span style={{ color: '#450717', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>Standard Level <ShieldCheck size={14} strokeWidth={2.1} color="#e5164c" /></span>
               <button
                 id="view-account-privacy-btn"
                 onClick={() => setIsPolicyOpen(true)}

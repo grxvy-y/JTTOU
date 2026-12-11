@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Lock, Sparkles, AlertTriangle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import type { UserRole } from '../types/auth'
 import jttouLogo from '../assets/JTTOU.svg'
 import PrivacyPolicyModal from './PrivacyPolicyModal'
+import { RoleIcon } from './Icons'
 
 type AuthMode = 'login' | 'signup'
 
@@ -210,7 +212,7 @@ export default function AuthPage() {
                   transition: `all 0.25s ${ease}`,
                 }}
               >
-                <span style={{ fontSize: '1.4rem' }}>👑</span>
+                <RoleIcon role="admin" size={20} />
                 <span style={{ fontSize: '0.78rem', fontFamily: "'Average Sans', sans-serif" }}>Admin</span>
               </button>
 
@@ -234,7 +236,7 @@ export default function AuthPage() {
                   transition: `all 0.25s ${ease}`,
                 }}
               >
-                <span style={{ fontSize: '1.4rem' }}>👤</span>
+                <RoleIcon role="user" size={20} />
                 <span style={{ fontSize: '0.78rem', fontFamily: "'Average Sans', sans-serif" }}>JTTOU User</span>
               </button>
 
@@ -258,7 +260,7 @@ export default function AuthPage() {
                   transition: `all 0.25s ${ease}`,
                 }}
               >
-                <span style={{ fontSize: '1.4rem' }}>🩷</span>
+                <RoleIcon role="pookie" size={20} />
                 <span style={{ fontSize: '0.78rem', fontFamily: "'Average Sans', sans-serif" }}>Pookie</span>
               </button>
             </div>
@@ -281,7 +283,9 @@ export default function AuthPage() {
               gap: '8px',
             }}
           >
-            <span>{selectedRole === 'admin' ? '🔒' : '✨'}</span>
+            {selectedRole === 'admin'
+              ? <Lock size={15} strokeWidth={2.1} color="#450717" />
+              : <Sparkles size={15} strokeWidth={2.1} color="#e5164c" />}
             <span>
               {selectedRole === 'admin'
                 ? 'Admin portal — Enter your administrative master key.'
@@ -307,7 +311,7 @@ export default function AuthPage() {
               gap: '8px',
             }}
           >
-            <span>⚠️</span>
+            <AlertTriangle size={15} strokeWidth={2.1} color="#e5164c" />
             <span>{error}</span>
           </div>
         )}
@@ -446,9 +450,9 @@ export default function AuthPage() {
               {submitting
                 ? 'Verifying…'
                 : selectedRole === 'admin'
-                ? 'Confirm Admin Sign In 👑'
+                ? 'Confirm Admin Sign In'
                 : selectedRole === 'pookie'
-                ? 'Confirm Pookie Sign In 🩷'
+                ? 'Confirm Pookie Sign In'
                 : 'Confirm & Sign In'}
             </button>
 
@@ -797,7 +801,7 @@ export default function AuthPage() {
                 e.currentTarget.style.boxShadow = '0 4px 18px rgba(69, 7, 23, 0.28)'
               }}
             >
-              {submitting ? 'Creating account…' : 'Confirm Registration & Enter ✨'}
+              {submitting ? 'Creating account…' : 'Confirm Registration & Enter'}
             </button>
 
             {/* Back to Login link */}

@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { User, RefreshCw, LogOut, ChevronDown } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { useClickOutside } from '../hooks'
 import MyAccountModal from './MyAccountModal'
 import SyncInboxModal from './SyncInboxModal'
+import { RoleIcon } from './Icons'
 
 const navTextShadow = '0 1px 6px rgba(255, 255, 255, 0.45), 0 1px 2px rgba(69, 7, 23, 0.16)'
 const navTextShadowHover = '0 2px 10px rgba(255, 255, 255, 0.65), 0 2px 6px rgba(229, 22, 76, 0.22)'
@@ -23,6 +26,7 @@ export default function Navbar() {
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false)
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false)
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const userZoneRef = useRef<HTMLDivElement>(null)
 
   const incomingCount = incomingSyncRequests.length
 
@@ -56,6 +60,21 @@ export default function Navbar() {
     }
   }
 
+  useClickOutside(
+    userZoneRef,
+    () => {
+      cancelCloseTimer()
+      setIsProfileOpen(false)
+    },
+    {
+      enabled: isProfileOpen,
+      onEscape: () => {
+        cancelCloseTimer()
+        setIsProfileOpen(false)
+      },
+    }
+  )
+
   const handleIconClick = (e: React.MouseEvent) => {
     e.stopPropagation()
     setIsProfileOpen(prev => {
@@ -81,8 +100,6 @@ export default function Navbar() {
     setActive(label)
     setMenuOpen(false)
   }
-
-  const roleEmoji = currentUser?.role === 'admin' ? '👑' : currentUser?.role === 'pookie' ? '🩷' : '👤'
 
   return (
     <>
@@ -172,6 +189,7 @@ export default function Navbar() {
             {/* User Icon Container & Pop Up Zone */}
             {currentUser && (
               <div
+                ref={userZoneRef}
                 id="navbar-user-zone"
                 style={{ position: 'relative' }}
                 onMouseEnter={handleZoneMouseEnter}
@@ -213,7 +231,7 @@ export default function Navbar() {
                     }
                   }}
                 >
-                  <span style={{ fontSize: '1.2rem', lineHeight: 1 }}>{roleEmoji}</span>
+                  <RoleIcon role={currentUser.role} size={16} />
                   <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>
                     {currentUser.role === 'admin'
                       ? 'Admin'
@@ -237,9 +255,11 @@ export default function Navbar() {
                       {incomingCount}
                     </span>
                   )}
-                  <span style={{ fontSize: '0.65rem', opacity: 0.6, transform: isProfileOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }}>
-                    ▼
-                  </span>
+                  <ChevronDown
+                    size={13}
+                    strokeWidth={2.2}
+                    style={{ opacity: 0.75, transform: isProfileOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }}
+                  />
                 </button>
 
                 {/* Pop Up with smooth opening transition */}
@@ -282,10 +302,9 @@ export default function Navbar() {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            fontSize: '18px',
                           }}
                         >
-                          {roleEmoji}
+                          <RoleIcon role={currentUser.role} size={18} />
                         </div>
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <p style={{ margin: 0, fontSize: '0.84rem', color: '#000000', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -332,7 +351,7 @@ export default function Navbar() {
                             ;(e.currentTarget as HTMLButtonElement).style.color = '#000000'
                           }}
                         >
-                          <span>👤</span>
+                          <User size={15} strokeWidth={2} />
                           <span>My account</span>
                         </button>
 
@@ -370,7 +389,7 @@ export default function Navbar() {
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span>🔄</span>
+                            <RefreshCw size={15} strokeWidth={2} />
                             <span>Sync Inbox</span>
                           </div>
                           {incomingCount > 0 && (
@@ -421,7 +440,7 @@ export default function Navbar() {
                             ;(e.currentTarget as HTMLButtonElement).style.background = 'none'
                           }}
                         >
-                          <span>🚪</span>
+                          <LogOut size={15} strokeWidth={2} />
                           <span>Log out</span>
                         </button>
                       </div>

@@ -278,7 +278,7 @@ export interface UploadSummary {
   failedCount: number
   totalShifts: number
   totalDaysOff: number
-  results: { filename: string; result?: UploadResult; error?: string }[]
+  results: { filename: string; result?: UploadResult; error?: string; isNotSchedule?: boolean }[]
 }
 
 function generateClientMockShifts(): Shift[] {
@@ -353,10 +353,27 @@ export async function uploadFiles(
 
       if (!res.ok) {
         let errMsg = `Upload failed (${res.status})`
+        let isNotSchedule = res.status === 422
         try {
           const errJson = await res.json()
-          if (errJson.detail) errMsg = typeof errJson.detail === 'string' ? errJson.detail : JSON.stringify(errJson.detail)
+          if (errJson.detail) {
+            if (typeof errJson.detail === 'object' && errJson.detail !== null) {
+              errMsg = errJson.detail.message || JSON.stringify(errJson.detail)
+              if (errJson.detail.code === 'NOT_A_SCHEDULE') {
+                isNotSchedule = true
+              }
+            } else {
+              errMsg = String(errJson.detail)
+            }
+          }
         } catch { /* ignore */ }
+
+        // Validation / non-schedule rejections should be surfaced per file, never masked by demo fallback
+        if (res.status === 422 || res.status === 400) {
+          summary.failedCount++
+          summary.results.push({ filename: file.name, error: errMsg, isNotSchedule: isNotSchedule || res.status === 400 })
+          continue
+        }
         throw new Error(errMsg)
       }
 

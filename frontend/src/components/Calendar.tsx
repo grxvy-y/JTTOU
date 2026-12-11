@@ -1,9 +1,29 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import {
+  Clock,
+  FileText,
+  X,
+  Leaf,
+  Pencil,
+  Zap,
+  AlertTriangle,
+  ShieldCheck,
+  RefreshCw,
+  Check,
+  CheckCircle2,
+  Info,
+  CalendarDays,
+  Droplets,
+  Wind,
+  Heart,
+  Plus,
+} from 'lucide-react'
 import { useClickOutside, useCalendarWeather } from '../hooks'
 import { useAuth } from '../context/AuthContext'
 import type { WeatherData, Shift, DayOffWeather } from '../services/api'
 import { fetchShifts } from '../services/api'
+import { EventIcon, WeatherIcon } from './Icons'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -207,12 +227,14 @@ function DayCell({ day, isCurrentMonth, today, selected, weather, shift, partner
       {isCurrentMonth && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '2px', minHeight: '16px' }}>
           {weather ? (
-            <span title={`${weather.condition}: ${Math.round(weather.temp)}°`} style={{ fontSize: '0.68rem', lineHeight: 1, opacity: today ? 0.95 : 0.85, display: 'inline-flex', alignItems: 'center', gap: '1px' }}>
-              <span>{weather.emoji}</span>
+            <span title={`${weather.condition}: ${Math.round(weather.temp)}°`} style={{ fontSize: '0.68rem', lineHeight: 1, opacity: today ? 0.95 : 0.85, display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+              <WeatherIcon condition={weather.condition} size={11} color={today ? '#ffffff' : '#450717'} />
               <span style={{ fontSize: '0.62rem', fontWeight: 600 }}>{Math.round(weather.temp)}°</span>
             </span>
           ) : evType ? (
-            <span title={evType.label} style={{ fontSize: '0.68rem', lineHeight: 1 }}>{evType.icon}</span>
+            <span title={evType.label} style={{ display: 'inline-flex', alignItems: 'center', lineHeight: 1 }}>
+              <EventIcon type={evType.value} size={11} color={today ? '#ffffff' : evType.color} />
+            </span>
           ) : null}
         </div>
       )}
@@ -373,7 +395,7 @@ function ActivityChip({ shift, ownerColor, ownerLabel }: {
       >
         {/* Title row */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
-          <span style={{ fontSize: '14px' }}>{evType.icon}</span>
+          <EventIcon type={evType.value} size={14} color={evType.color} />
           <span style={{
             fontSize: '0.82rem',
             fontWeight: 600,
@@ -463,8 +485,11 @@ function ActivityChip({ shift, ownerColor, ownerLabel }: {
                   borderRadius: '8px',
                   background: 'rgba(69, 7, 23,0.05)',
                   color: accent,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
                 }}>
-                  🕐 {fullTimeStr && fullTimeStr !== timeStr ? `${fullTimeStr} (${timeStr})` : timeStr}
+                  <Clock size={12} strokeWidth={2.1} /> {fullTimeStr && fullTimeStr !== timeStr ? `${fullTimeStr} (${timeStr})` : timeStr}
                 </span>
               )}
             </div>
@@ -477,8 +502,11 @@ function ActivityChip({ shift, ownerColor, ownerLabel }: {
                 fontStyle: 'italic',
                 paddingTop: '4px',
                 borderTop: '1px solid rgba(69, 7, 23,0.06)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
               }}>
-                📝 {shift.notes}
+                <FileText size={12} strokeWidth={2} /> <span>{shift.notes}</span>
               </div>
             )}
 
@@ -634,7 +662,7 @@ function DayDetailPanel({
               e.currentTarget.style.color = accent
             }}
           >
-            ✕
+            <X size={14} strokeWidth={2.2} />
           </button>
         </div>
       </div>
@@ -726,7 +754,7 @@ function DayDetailPanel({
                     color: text,
                     opacity: 0.65,
                   }}>
-                    <span>🌿</span>
+                    <Leaf size={14} strokeWidth={2} color="#415e24" />
                     <span>Free day — no scheduled shift</span>
                   </div>
                 )}
@@ -753,7 +781,7 @@ function DayDetailPanel({
                       onMouseEnter={e => { e.currentTarget.style.background = `${u.color}1E` }}
                       onMouseLeave={e => { e.currentTarget.style.background = `${u.color}0E` }}
                     >
-                      {u.shift ? '✏️ Edit entry' : '＋ Add event'}
+                      {u.shift ? <><Pencil size={12} strokeWidth={2.1} /> Edit entry</> : <><Plus size={12} strokeWidth={2.2} /> Add event</>}
                     </button>
                   </div>
                 )}
@@ -819,7 +847,7 @@ function DayDetailPanel({
                   border: '1px dashed rgba(69, 7, 23,0.12)',
                   textAlign: 'center',
                 }}>
-                  <span style={{ fontSize: '20px', display: 'block', marginBottom: '4px' }}>🌿</span>
+                  <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '4px' }}><Leaf size={18} strokeWidth={2} color="#415e24" /></div>
                   <span style={{ fontSize: '0.72rem', color: text, opacity: 0.5 }}>Free day</span>
                 </div>
               )}
@@ -847,7 +875,7 @@ function DayDetailPanel({
                   onMouseEnter={e => { e.currentTarget.style.background = `${u.color}18`; e.currentTarget.style.borderColor = `${u.color}50` }}
                   onMouseLeave={e => { e.currentTarget.style.background = `${u.color}0A`; e.currentTarget.style.borderColor = `${u.color}30` }}
                 >
-                  {u.shift ? '✏️ Edit' : '＋ Add event'}
+                  {u.shift ? <><Pencil size={12} strokeWidth={2.1} /> Edit</> : <><Plus size={12} strokeWidth={2.2} /> Add event</>}
                 </button>
               )}
             </div>
@@ -866,16 +894,20 @@ function DayDetailPanel({
       }}>
         <span style={{
           fontSize: '0.72rem',
-          color: allFree ? '#5a7a3a' : (allBusy ? '#b05a7a' : accent),
+          color: allFree ? '#450717' : (allBusy ? '#e5164c' : accent),
           fontFamily: font,
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '6px',
         }}>
-          {allFree
-            ? '💕 Everyone is free! Perfect for a date or outing'
-            : (allBusy
-              ? `⚡ All ${users.length} ${users.length === 2 ? 'sides are' : 'team members are'} busy today`
-              : (busyUsers.length > 0
-                ? `${busyUsers.map(b => b.displayName).join(' & ')} ${busyUsers.length === 1 ? 'is' : 'are'} working • ${freeUsers.map(f => f.displayName).join(', ')} free`
-                : 'Free day'))}
+          {allFree ? (
+            <><Heart size={12} strokeWidth={2.1} color="#e5164c" fill="#e5164c" /> Everyone is free! Perfect for a date or outing</>
+          ) : allBusy ? (
+            <><Zap size={12} strokeWidth={2.1} color="#e5164c" /> All {users.length} {users.length === 2 ? 'sides are' : 'team members are'} busy today</>
+          ) : busyUsers.length > 0 ? (
+            `${busyUsers.map(b => b.displayName).join(' & ')} ${busyUsers.length === 1 ? 'is' : 'are'} working • ${freeUsers.map(f => f.displayName).join(', ')} free`
+          ) : 'Free day'}
         </span>
       </div>
     </div>
@@ -990,7 +1022,7 @@ function DayEditModal({ dateKey, dateLabel, existing, onSave, onDelete, onClose 
             style={{ background: 'rgba(69, 7, 23,0.07)', border: 'none', borderRadius: '8px', width: '30px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: accent, fontSize: '15px', transition: 'background 0.15s' }}
             onMouseEnter={e => e.currentTarget.style.background = 'rgba(69, 7, 23,0.14)'}
             onMouseLeave={e => e.currentTarget.style.background = 'rgba(69, 7, 23,0.07)'}
-          >✕</button>
+          ><X size={15} strokeWidth={2.2} /></button>
         </div>
 
         {/* Body */}
@@ -1011,7 +1043,7 @@ function DayEditModal({ dateKey, dateLabel, existing, onSave, onDelete, onClose 
                     transition: 'all 0.15s ease', fontFamily: font,
                   }}
                 >
-                  <span style={{ fontSize: '18px' }}>{et.icon}</span>
+                  <EventIcon type={et.value} size={18} color={eventType === et.value ? et.color : accent} />
                   <span style={{ fontSize: '0.62rem', color: eventType === et.value ? et.color : accent, opacity: eventType === et.value ? 1 : 0.55, fontWeight: eventType === et.value ? 700 : 400 }}>
                     {et.label}
                   </span>
@@ -1135,8 +1167,8 @@ function DayEditModal({ dateKey, dateLabel, existing, onSave, onDelete, onClose 
 function WeekResetBar({ weekLabel, onConfirm, onCancel }: { weekLabel: string; onConfirm: () => void; onCancel: () => void }) {
   return (
     <div style={{ padding: '10px 16px', borderRadius: '12px', background: 'rgba(176,90,122,0.08)', border: '1px solid rgba(176,90,122,0.22)', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-      <span style={{ fontFamily: font, fontSize: '0.78rem', color: '#b05a7a', flex: 1 }}>
-        ⚠️ Reset all entries for the week of <strong>{weekLabel}</strong>? This cannot be undone.
+      <span style={{ fontFamily: font, fontSize: '0.78rem', color: '#e5164c', flex: 1, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+        <AlertTriangle size={14} strokeWidth={2.1} /> Reset all entries for the week of <strong>{weekLabel}</strong>? This cannot be undone.
       </span>
       <div style={{ display: 'flex', gap: '8px' }}>
         <button id="cal-week-reset-confirm" onClick={onConfirm} style={{ padding: '6px 16px', borderRadius: '8px', border: 'none', background: '#b05a7a', color: '#fff', fontFamily: font, fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer' }}>Reset week</button>
@@ -1699,12 +1731,12 @@ export default function Calendar() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '1.2rem' }}>🛡️</span>
+            <ShieldCheck size={18} strokeWidth={2.1} color="#e5164c" />
             <div>
               <p style={{ margin: 0, fontSize: '0.88rem', fontWeight: 600 }}>
                 {isListMode
-                  ? `Admin synced with Pookie 🩷 + ${adminSyncedUsers.length} user${adminSyncedUsers.length > 1 ? 's' : ''} (${adminSyncedUsers.map(u => u.displayName).join(', ')})`
-                  : 'Admin paired with Pookie 🩷 (Standard Level Privacy)'}
+                  ? `Admin synced with Pookie + ${adminSyncedUsers.length} user${adminSyncedUsers.length > 1 ? 's' : ''} (${adminSyncedUsers.map(u => u.displayName).join(', ')})`
+                  : 'Admin paired with Pookie (Standard Level Privacy)'}
               </p>
               <p style={{ margin: 0, fontSize: '0.72rem', opacity: 0.75 }}>
                 {isListMode
@@ -1766,7 +1798,7 @@ export default function Calendar() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '1.2rem' }}>🛡️</span>
+            <ShieldCheck size={18} strokeWidth={2.1} color="#e5164c" />
             <div>
               <p style={{ margin: 0, fontSize: '0.88rem', fontWeight: 600 }}>
                 {currentUser.firstName} is synced with @{currentUser.syncedWith} under Standard Privacy
@@ -1794,19 +1826,19 @@ export default function Calendar() {
       {/* Weather Ribbon */}
       <div style={{ borderRadius: '20px', background: 'rgba(219, 184, 190, 0.45)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', border: '1px solid rgba(69, 7, 23, 0.16)', boxShadow: '0 4px 24px rgba(69, 7, 23, 0.08)', padding: '14px 20px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '24px' }}>{currentWeather ? currentWeather.emoji : '🌤️'}</span>
+          <WeatherIcon condition={currentWeather?.condition} size={24} color="#450717" />
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               {isEditingCity ? (
                 <form onSubmit={handleCitySubmit} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <input type="text" value={tempCity} onChange={e => setTempCity(e.target.value)} placeholder="Enter city..." style={{ fontFamily: font, fontSize: '0.9rem', padding: '4px 10px', borderRadius: '8px', border: '1px solid rgba(69, 7, 23, 0.3)', outline: 'none', background: 'rgba(255,255,255,0.92)' }} autoFocus />
                   <button type="submit" style={{ border: 'none', background: '#e5164c', color: '#fff', borderRadius: '8px', padding: '4px 10px', cursor: 'pointer', fontSize: '0.75rem', fontFamily: font, fontWeight: 600 }}>Set</button>
-                  <button type="button" onClick={() => setIsEditingCity(false)} style={{ border: 'none', background: 'transparent', color: accent, cursor: 'pointer', fontSize: '0.75rem', opacity: 0.6 }}>✕</button>
+                  <button type="button" onClick={() => setIsEditingCity(false)} style={{ border: 'none', background: 'transparent', color: accent, cursor: 'pointer', display: 'flex', alignItems: 'center', opacity: 0.6 }}><X size={14} strokeWidth={2.2} /></button>
                 </form>
               ) : (
-                <button onClick={() => { setTempCity(city); setIsEditingCity(true) }} title="Click to change city" style={{ background: 'none', border: 'none', fontFamily: font, fontSize: '1.05rem', fontWeight: 700, color: accent, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', padding: 0 }}>
+                <button onClick={() => { setTempCity(city); setIsEditingCity(true) }} title="Click to change city" style={{ background: 'none', border: 'none', fontFamily: font, fontSize: '1.05rem', fontWeight: 700, color: accent, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', padding: 0 }}>
                   <span>{currentWeather?.city || city}</span>
-                  <span style={{ fontSize: '0.72rem', opacity: 0.5 }}>✏️</span>
+                  <Pencil size={12} strokeWidth={2.1} style={{ opacity: 0.55 }} />
                 </button>
               )}
             </div>
@@ -1876,7 +1908,7 @@ export default function Calendar() {
                 }
               }}
             >
-              🔄
+              <RefreshCw size={15} strokeWidth={2.1} />
             </button>
           </div>
         )}
@@ -1903,7 +1935,7 @@ export default function Calendar() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: '240px' }}>
-            <span style={{ fontSize: '1.25rem' }}>🔄</span>
+            <RefreshCw size={18} strokeWidth={2.1} color="#e5164c" />
             <div>
               <p style={{ margin: 0, fontSize: '0.85rem', fontWeight: 700, color: 'var(--color-accent)' }}>
                 Refresh Backend Weather?
@@ -1939,7 +1971,7 @@ export default function Calendar() {
                 if (!loadingWeather) e.currentTarget.style.boxShadow = '0 2px 10px rgba(229, 22, 76, 0.30)'
               }}
             >
-              {loadingWeather ? 'Connecting...' : '✓ Confirm & Refresh'}
+              {loadingWeather ? 'Connecting...' : <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}><Check size={13} strokeWidth={2.3} /> Confirm & Refresh</span>}
             </button>
             <button
               onClick={() => setRefreshConfirm(false)}
@@ -1988,7 +2020,9 @@ export default function Calendar() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
-            <span>{refreshStatus.type === 'success' ? '✅' : '⚠️'}</span>
+            {refreshStatus.type === 'success'
+              ? <CheckCircle2 size={15} strokeWidth={2.1} color="#450717" />
+              : <AlertTriangle size={15} strokeWidth={2.1} color="#e5164c" />}
             <span>{refreshStatus.message}</span>
           </div>
           {refreshStatus.type === 'error' && (
@@ -2006,12 +2040,15 @@ export default function Calendar() {
                 padding: '4px 10px',
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
                 transition: 'all 0.15s ease',
               }}
               onMouseEnter={e => e.currentTarget.style.background = 'rgba(229, 22, 76, 0.22)'}
               onMouseLeave={e => e.currentTarget.style.background = 'rgba(229, 22, 76, 0.14)'}
             >
-              🔄 Retry
+              <RefreshCw size={12} strokeWidth={2.2} /> Retry
             </button>
           )}
           <button
@@ -2021,12 +2058,13 @@ export default function Calendar() {
               border: 'none',
               color: 'inherit',
               cursor: 'pointer',
-              fontSize: '0.85rem',
+              display: 'flex',
+              alignItems: 'center',
               opacity: 0.6,
               marginLeft: '4px',
             }}
           >
-            ✕
+            <X size={14} strokeWidth={2.2} />
           </button>
         </div>
       )}
@@ -2035,7 +2073,7 @@ export default function Calendar() {
       {weatherNotice && !refreshStatus && !refreshConfirm && (
         <div style={{ padding: '9px 16px', borderRadius: '14px', background: 'rgba(199, 146, 158, 0.45)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', border: '1px solid rgba(229, 22, 76, 0.32)', color: '#000000', fontSize: '0.74rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', boxShadow: '0 4px 20px rgba(69, 7, 23, 0.08)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>💡</span><span>{weatherNotice}</span>
+            <Info size={15} strokeWidth={2.1} color="#e5164c" /><span>{weatherNotice}</span>
           </div>
           <button
             onClick={() => setRefreshConfirm(true)}
@@ -2049,12 +2087,15 @@ export default function Calendar() {
               fontWeight: 600,
               padding: '4px 10px',
               cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={e => e.currentTarget.style.background = 'rgba(229, 22, 76, 0.20)'}
             onMouseLeave={e => e.currentTarget.style.background = 'rgba(229, 22, 76, 0.12)'}
           >
-            🔄 Refresh Backend
+            <RefreshCw size={12} strokeWidth={2.2} /> Refresh Backend
           </button>
         </div>
       )}
@@ -2087,7 +2128,7 @@ export default function Calendar() {
               onMouseEnter={e => { e.currentTarget.style.background = 'rgba(229, 22, 76, 0.14)'; e.currentTarget.style.borderColor = 'rgba(229, 22, 76, 0.45)' }}
               onMouseLeave={e => { e.currentTarget.style.background = 'rgba(229, 22, 76, 0.06)'; e.currentTarget.style.borderColor = 'rgba(229, 22, 76, 0.25)' }}
             >
-              🔄 Reset week
+              <RefreshCw size={12} strokeWidth={2.1} /> Reset week
             </button>
           )}
           <ArrowBtn dir="right" onClick={nextMonth} />
@@ -2124,8 +2165,8 @@ export default function Calendar() {
                 <span style={{ fontSize: '0.68rem', background: 'rgba(69, 7, 23, 0.10)', padding: '2px 8px', borderRadius: '999px', color: accent }}>Today</span>
               )}
               {selectedEvType && (
-                <span style={{ fontSize: '0.72rem', fontWeight: 600, background: `${selectedEvType.color}18`, border: `1px solid ${selectedEvType.color}35`, color: selectedEvType.color, padding: '2px 10px', borderRadius: '999px' }}>
-                  {selectedEvType.icon} {selectedShift?.label || selectedEvType.label}
+                <span style={{ fontSize: '0.72rem', fontWeight: 600, background: `${selectedEvType.color}18`, border: `1px solid ${selectedEvType.color}35`, color: selectedEvType.color, padding: '2px 10px', borderRadius: '999px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                  <EventIcon type={selectedEvType.value} size={12} color={selectedEvType.color} /> {selectedShift?.label || selectedEvType.label}
                   {selectedShift?.start_time && ` · ${selectedShift.start_time.slice(0,5)}${selectedShift.end_time ? '–' + selectedShift.end_time.slice(0,5) : ''}`}
                 </span>
               )}
@@ -2137,26 +2178,26 @@ export default function Calendar() {
               onMouseEnter={e => { e.currentTarget.style.background = 'rgba(229, 22, 76, 0.12)'; e.currentTarget.style.borderColor = 'rgba(229, 22, 76, 0.35)' }}
               onMouseLeave={e => { e.currentTarget.style.background = 'rgba(219, 184, 190, 0.90)'; e.currentTarget.style.borderColor = 'rgba(69, 7, 23, 0.20)' }}
             >
-              {selectedShift ? '✏️ Edit entry' : '＋ Add event'}
+              {selectedShift ? <><Pencil size={13} strokeWidth={2.1} /> Edit entry</> : <><Plus size={13} strokeWidth={2.2} /> Add event</>}
             </button>
           </div>
 
           {selectedShift?.notes && (
-            <div style={{ padding: '8px 12px', borderRadius: '10px', background: 'rgba(69, 7, 23, 0.06)', border: '1px solid rgba(69, 7, 23, 0.12)', fontSize: '0.78rem', color: text, opacity: 0.85, fontStyle: 'italic' }}>
-              📝 {selectedShift.notes}
+            <div style={{ padding: '8px 12px', borderRadius: '10px', background: 'rgba(69, 7, 23, 0.06)', border: '1px solid rgba(69, 7, 23, 0.12)', fontSize: '0.78rem', color: text, opacity: 0.85, fontStyle: 'italic', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <FileText size={13} strokeWidth={2} /> <span>{selectedShift.notes}</span>
             </div>
           )}
 
           {!selectedShift && (
-            <div style={{ fontSize: '0.74rem', color: text, opacity: 0.55, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>📅</span><span>No events on this day — click <strong>＋ Add event</strong> to create one</span>
+            <div style={{ fontSize: '0.74rem', color: text, opacity: 0.65, display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <CalendarDays size={14} strokeWidth={2} /><span>No events on this day — click <strong>Add event</strong> to create one</span>
             </div>
           )}
 
           {selectedWeather ? (
             <div style={{ borderRadius: '12px', background: 'rgba(219, 184, 190, 0.45)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid rgba(69, 7, 23, 0.14)', padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <span style={{ fontSize: '28px' }}>{selectedWeather.emoji}</span>
+                <WeatherIcon condition={selectedWeather.condition} size={26} color="#450717" />
                 <div>
                   <div style={{ fontFamily: font, fontSize: '1.25rem', fontWeight: 700, color: accent, lineHeight: 1 }}>
                     {Math.round(selectedWeather.temp)}°C
@@ -2166,13 +2207,13 @@ export default function Calendar() {
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '10px' }}>
-                <div style={{ fontSize: '0.7rem', color: text, opacity: 0.85, background: 'rgba(69, 7, 23, 0.06)', padding: '4px 8px', borderRadius: '6px' }}>💧 {selectedWeather.humidity}% Humidity</div>
-                <div style={{ fontSize: '0.7rem', color: text, opacity: 0.85, background: 'rgba(69, 7, 23, 0.06)', padding: '4px 8px', borderRadius: '6px' }}>💨 {selectedWeather.wind_speed} m/s</div>
+                <div style={{ fontSize: '0.7rem', color: text, opacity: 0.85, background: 'rgba(69, 7, 23, 0.06)', padding: '4px 8px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Droplets size={12} strokeWidth={2.1} /> {selectedWeather.humidity}% Humidity</div>
+                <div style={{ fontSize: '0.7rem', color: text, opacity: 0.85, background: 'rgba(69, 7, 23, 0.06)', padding: '4px 8px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}><Wind size={12} strokeWidth={2.1} /> {selectedWeather.wind_speed} m/s</div>
               </div>
             </div>
           ) : (
             <div style={{ borderRadius: '12px', background: 'rgba(199, 146, 158, 0.25)', border: '1px solid rgba(69, 7, 23, 0.12)', padding: '10px 14px', fontSize: '0.74rem', color: text, opacity: 0.75, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>ℹ️</span><span>Weather forecast is available within 5 days of today ({city}).</span>
+              <Info size={14} strokeWidth={2.1} /><span>Weather forecast is available within 5 days of today ({city}).</span>
             </div>
           )}
         </div>
@@ -2182,18 +2223,18 @@ export default function Calendar() {
       {daysOffWeather.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingInline: '4px' }}>
-            <span style={{ fontFamily: font, fontSize: '0.85rem', color: accent, opacity: 0.75, letterSpacing: '0.04em' }}>Upcoming Days Off 💕</span>
+            <span style={{ fontFamily: font, fontSize: '0.85rem', color: accent, opacity: 0.75, letterSpacing: '0.04em', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>Upcoming Days Off <Heart size={13} strokeWidth={2.1} color="#e5164c" fill="#e5164c" /></span>
             <span style={{ fontSize: '0.72rem', color: text, opacity: 0.5 }}>Perfect dates ahead</span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
             {daysOffWeather.slice(0, 4).map((dOff, idx) => (
               <div key={idx} style={{ borderRadius: '14px', background: 'rgba(219, 184, 190, 0.45)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', border: '1px solid rgba(69, 7, 23, 0.14)', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: '4px', boxShadow: '0 4px 16px rgba(69, 7, 23, 0.08)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontFamily: font, fontSize: '0.78rem', color: accent }}>{dOff.shift_date}</span><span>💕</span>
+                  <span style={{ fontFamily: font, fontSize: '0.78rem', color: accent }}>{dOff.shift_date}</span><Heart size={13} strokeWidth={2.1} color="#e5164c" fill="#e5164c" />
                 </div>
                 {dOff.weather ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px' }}>
-                    <span style={{ fontSize: '18px' }}>{dOff.weather.emoji}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '4px' }}>
+                    <WeatherIcon condition={dOff.weather.condition} size={16} color="#450717" />
                     <span style={{ fontFamily: font, fontSize: '0.85rem', fontWeight: 600, color: accent }}>{Math.round(dOff.weather.temp)}°C</span>
                     <span style={{ fontSize: '0.65rem', color: text, opacity: 0.6 }}>{dOff.weather.condition}</span>
                   </div>
@@ -2209,7 +2250,7 @@ export default function Calendar() {
         {EVENT_TYPES.map(et => (
           <div key={et.value} style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
             <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: et.color, flexShrink: 0, display: 'inline-block' }} />
-            <span style={{ fontSize: '0.68rem', color: text, opacity: 0.5, fontFamily: font }}>{et.icon} {et.label}</span>
+            <span style={{ fontSize: '0.68rem', color: text, opacity: 0.65, fontFamily: font, display: 'inline-flex', alignItems: 'center', gap: '4px' }}><EventIcon type={et.value} size={11} color={et.color} /> {et.label}</span>
           </div>
         ))}
       </div>

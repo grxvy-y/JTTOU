@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { RefreshCw, X, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 interface SyncInboxModalProps {
@@ -132,7 +133,7 @@ export default function SyncInboxModal({ isOpen, onClose }: SyncInboxModalProps)
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '1.4rem' }}>🔄</span>
+            <RefreshCw size={20} strokeWidth={2.1} color="#450717" />
             <div>
               <h2 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--color-accent)' }}>
                 Sync Inbox
@@ -149,14 +150,16 @@ export default function SyncInboxModal({ isOpen, onClose }: SyncInboxModalProps)
             style={{
               background: 'none',
               border: 'none',
-              fontSize: '1.2rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               cursor: 'pointer',
               color: 'var(--color-accent)',
               padding: '6px',
               borderRadius: '8px',
             }}
           >
-            ✕
+            <X size={18} strokeWidth={2.2} />
           </button>
         </div>
 
@@ -179,7 +182,7 @@ export default function SyncInboxModal({ isOpen, onClose }: SyncInboxModalProps)
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>🛡️</span>
+                <ShieldCheck size={16} strokeWidth={2.1} color="#e5164c" />
                 <span>Currently <strong>Synced with @{currentUser.syncedWith}</strong> (Standard Privacy).</span>
               </div>
               <button
