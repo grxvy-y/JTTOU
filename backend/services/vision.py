@@ -36,6 +36,7 @@ class RosterExtractionResult(BaseModel):
     """The structured result containing all extracted shifts and metadata."""
     provider_used: str = Field(description="The AI provider used: gemini or openai")
     model_used: str = Field(description="The specific AI model version used")
+    is_schedule: bool = Field(default=True, description="True if the image is a work schedule, roster, or calendar; false otherwise.")
     shifts: list[ShiftExtractionItem] = Field(default_factory=list)
     notes: Optional[str] = Field(default=None, description="Any observations or warnings from the AI")
 
@@ -53,6 +54,18 @@ Do NOT extract shifts for any other employee. If you cannot find this name, retu
 
     return f"""You are a highly accurate AI vision assistant that reads employee work schedules and extracts shift data.
 {name_hint}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 0 — SCHEDULE VALIDATION (CRITICAL)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+First, verify whether the image is actually a work schedule, shift roster, timetable, or calendar/schedule in general.
+A valid schedule image shows dates, days of the week, shift times, calendar grids, or roster tables.
+If the image is NOT a schedule (for example: a selfie, meme, pet photo, landscape, receipt, chat screenshot, random document, or blank image), you MUST immediately return:
+- "is_schedule": false
+- "shifts": []
+- "notes": a short, clear message stating what the image appears to be and that it is not a schedule image.
+
+Only proceed to Format A / Format B below if "is_schedule" is true.
+
 You will encounter one of TWO schedule formats. Identify which format is present first, then extract accordingly.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -101,6 +114,7 @@ GENERAL RULES (apply to both formats)
 
 Return ONLY a valid JSON object with this schema — no extra text:
 {{
+  "is_schedule": true or false,
   "shifts": [
     {{
       "shift_date": "YYYY-MM-DD",
@@ -110,7 +124,7 @@ Return ONLY a valid JSON object with this schema — no extra text:
       "raw_text": "exact text seen for this date"
     }}
   ],
-  "notes": "Format detected (A or B), employee found or not found, any ambiguity"
+  "notes": "Format detected (A or B), or reason why image is not a schedule, employee found or not found, any ambiguity"
 }}"""
 
 
@@ -156,19 +170,23 @@ def _extract_with_gemini(image_bytes: bytes, mime_type: str, api_key: str, model
                 parsed_data = json.loads(raw_json)
 
                 if isinstance(parsed_data, list):
+                    is_schedule = True
                     raw_shifts = parsed_data
                     notes = None
                 elif isinstance(parsed_data, dict):
-                    raw_shifts = parsed_data.get("shifts", [])
+                    is_schedule = bool(parsed_data.get("is_schedule", True))
+                    raw_shifts = parsed_data.get("shifts", []) if is_schedule else []
                     notes = parsed_data.get("notes")
                 else:
+                    is_schedule = False
                     raw_shifts = []
-                    notes = None
+                    notes = "Could not recognize a valid schedule in this image."
 
                 shifts = [ShiftExtractionItem(**item) for item in raw_shifts]
                 return RosterExtractionResult(
                     provider_used="gemini",
                     model_used=model,
+                    is_schedule=is_schedule,
                     shifts=shifts,
                     notes=notes,
                 )
@@ -216,19 +234,23 @@ def _extract_with_openai(image_bytes: bytes, mime_type: str, api_key: str, model
     parsed_data = json.loads(raw_json)
 
     if isinstance(parsed_data, list):
+        is_schedule = True
         raw_shifts = parsed_data
         notes = None
     elif isinstance(parsed_data, dict):
-        raw_shifts = parsed_data.get("shifts", [])
+        is_schedule = bool(parsed_data.get("is_schedule", True))
+        raw_shifts = parsed_data.get("shifts", []) if is_schedule else []
         notes = parsed_data.get("notes")
     else:
+        is_schedule = False
         raw_shifts = []
-        notes = None
+        notes = "Could not recognize a valid schedule in this image."
 
     shifts = [ShiftExtractionItem(**item) for item in raw_shifts]
     return RosterExtractionResult(
         provider_used="openai",
         model_used=model_name,
+        is_schedule=is_schedule,
         shifts=shifts,
         notes=notes,
     )

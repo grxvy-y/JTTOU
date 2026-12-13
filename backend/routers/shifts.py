@@ -74,6 +74,16 @@ async def upload_roster(
             except OSError:
                 pass
 
+    if not extraction.is_schedule:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "NOT_A_SCHEDULE",
+                "filename": file.filename,
+                "message": extraction.notes or f"'{file.filename}' does not appear to be a work schedule or calendar image.",
+            },
+        )
+
     if not extraction.shifts:
         return {
             "message": "AI processed the image, but no shift dates were detected.",
