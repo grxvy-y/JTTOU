@@ -598,14 +598,14 @@ export default function FileDropZone() {
                   letterSpacing: '0.06em',
                 }}
               >
-                Whose schedule is this?
+                Whose schedule is this? <span style={{ opacity: 0.6, fontWeight: 400 }}>(optional)</span>
               </label>
               <input
                 id="employee-name-input"
                 type="text"
                 value={employeeName}
                 onChange={e => handleEmployeeNameChange(e.target.value)}
-                placeholder="Enter name as shown on the schedule…"
+                placeholder="Optional — enter name if schedule lists multiple people…"
                 disabled={isUploading}
                 style={{
                   width: '100%',
@@ -640,7 +640,7 @@ export default function FileDropZone() {
                 margin: 0,
                 lineHeight: 1.5,
               }}>
-                The AI will search for this name to extract only your shifts
+                Leave blank for single-person schedules, or enter a name to extract only that person&apos;s shifts
               </p>
             </div>
 
