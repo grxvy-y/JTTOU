@@ -337,7 +337,7 @@ export function getMockShiftsForUser(username: string): LocalShift[] {
 }
 
 function formatCompactTime(startTime?: string | null, endTime?: string | null): string {
-  if (!startTime) return 'Scheduled'
+  if (!startTime) return 'Working'
   const toShort = (t: string) => {
     const parts = t.split(':')
     const hRaw = parseInt(parts[0], 10)
@@ -362,7 +362,7 @@ function ActivityChip({ shift, ownerColor, ownerLabel }: {
   const title = shift.label || evType.label
   const timeStr = shift.start_time
     ? formatCompactTime(shift.start_time, shift.end_time)
-    : shift.is_day_off ? 'All day' : 'Scheduled'
+    : shift.is_day_off ? 'All day' : 'Working • No time'
   const fullTimeStr = shift.start_time
     ? `${shift.start_time.slice(0, 5)}${shift.end_time ? ' – ' + shift.end_time.slice(0, 5) : ''}`
     : null
@@ -934,6 +934,9 @@ function DayEditModal({ dateKey, dateLabel, existing, onSave, onDelete, onClose 
   const [notes, setNotes]         = useState(existing?.notes ?? '')
   const [startTime, setStartTime] = useState(existing?.start_time?.slice(0, 5) ?? '')
   const [endTime, setEndTime]     = useState(existing?.end_time?.slice(0, 5) ?? '')
+  const [noSpecificTime, setNoSpecificTime] = useState(
+    Boolean(existing && !existing.is_day_off && existing.event_type !== 'personal' && !existing.start_time)
+  )
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [shake, setShake]         = useState(false)
   const overlayRef = useRef<HTMLDivElement>(null)
@@ -949,11 +952,12 @@ function DayEditModal({ dateKey, dateLabel, existing, onSave, onDelete, onClose 
   }, [onClose])
 
   const handleSave = () => {
-    if (eventType === 'work' && !startTime) {
+    if (eventType === 'work' && !noSpecificTime && !startTime) {
       setShake(true); setTimeout(() => setShake(false), 400); return
     }
     const isDayOff = eventType === 'day_off'
     const isPersonal = eventType === 'personal'
+    const omitTime = isDayOff || isPersonal || noSpecificTime
     const toFullTime = (t: string) => t ? `${t}:00` : null
     const saved: LocalShift = {
       ...(existing ?? {}),
@@ -962,9 +966,9 @@ function DayEditModal({ dateKey, dateLabel, existing, onSave, onDelete, onClose 
       event_type: eventType,
       label: label.trim() || undefined,
       notes: notes.trim() || undefined,
-      start_time: isDayOff || isPersonal ? null : toFullTime(startTime),
-      end_time: isDayOff || isPersonal ? null : toFullTime(endTime),
-      raw_text: label.trim() || (isDayOff ? 'OFF' : isPersonal ? 'Personal' : `${startTime}-${endTime}`),
+      start_time: omitTime ? null : toFullTime(startTime),
+      end_time: omitTime ? null : toFullTime(endTime),
+      raw_text: label.trim() || (isDayOff ? 'OFF' : isPersonal ? 'Personal' : noSpecificTime ? 'Working (time not specified)' : `${startTime}-${endTime}`),
     }
     onSave(saved)
   }
@@ -1071,31 +1075,45 @@ function DayEditModal({ dateKey, dateLabel, existing, onSave, onDelete, onClose 
 
           {/* Time fields — work only */}
           {eventType === 'work' && (
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label htmlFor="cal-start-time" style={{ fontSize: '0.72rem', letterSpacing: '0.06em', color: accent, opacity: 0.55, fontFamily: font }}>
-                  Start time <span style={{ color: '#e5164c', opacity: 0.8 }}>*</span>
-                </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.78rem', color: accent, fontFamily: font }}>
                 <input
-                  id="cal-start-time"
-                  type="time"
-                  value={startTime}
-                  onChange={e => setStartTime(e.target.value)}
-                  className={shake ? 'cal-shake' : undefined}
-                  style={{ width: '100%', padding: '10px 13px', borderRadius: '10px', border: `1.5px solid ${shake ? '#e5164c' : 'rgba(69, 7, 23, 0.20)'}`, background: 'rgba(219, 184, 190, 0.90)', fontFamily: font, fontSize: '0.88rem', color: accent, outline: 'none', transition: 'border-color 0.2s, box-shadow 0.2s', boxSizing: 'border-box' }}
+                  type="checkbox"
+                  checked={noSpecificTime}
+                  onChange={e => setNoSpecificTime(e.target.checked)}
+                  style={{ accentColor: '#e5164c', width: '15px', height: '15px', cursor: 'pointer' }}
                 />
-              </div>
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label htmlFor="cal-end-time" style={{ fontSize: '0.72rem', letterSpacing: '0.06em', color: accent, opacity: 0.55, fontFamily: font }}>End time</label>
-                <input
-                  id="cal-end-time"
-                  className="cal-modal-input"
-                  type="time"
-                  value={endTime}
-                  onChange={e => setEndTime(e.target.value)}
-                  style={{ width: '100%', padding: '10px 13px', borderRadius: '10px', border: '1.5px solid rgba(69, 7, 23, 0.20)', background: 'rgba(219, 184, 190, 0.90)', fontFamily: font, fontSize: '0.88rem', color: accent, outline: 'none', transition: 'border-color 0.2s, box-shadow 0.2s', boxSizing: 'border-box' }}
-                />
-              </div>
+                <span>Working this day (time not specified)</span>
+              </label>
+
+              {!noSpecificTime && (
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <label htmlFor="cal-start-time" style={{ fontSize: '0.72rem', letterSpacing: '0.06em', color: accent, opacity: 0.55, fontFamily: font }}>
+                      Start time <span style={{ color: '#e5164c', opacity: 0.8 }}>*</span>
+                    </label>
+                    <input
+                      id="cal-start-time"
+                      type="time"
+                      value={startTime}
+                      onChange={e => setStartTime(e.target.value)}
+                      className={shake ? 'cal-shake' : undefined}
+                      style={{ width: '100%', padding: '10px 13px', borderRadius: '10px', border: `1.5px solid ${shake ? '#e5164c' : 'rgba(69, 7, 23, 0.20)'}`, background: 'rgba(219, 184, 190, 0.90)', fontFamily: font, fontSize: '0.88rem', color: accent, outline: 'none', transition: 'border-color 0.2s, box-shadow 0.2s', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <label htmlFor="cal-end-time" style={{ fontSize: '0.72rem', letterSpacing: '0.06em', color: accent, opacity: 0.55, fontFamily: font }}>End time</label>
+                    <input
+                      id="cal-end-time"
+                      className="cal-modal-input"
+                      type="time"
+                      value={endTime}
+                      onChange={e => setEndTime(e.target.value)}
+                      style={{ width: '100%', padding: '10px 13px', borderRadius: '10px', border: '1.5px solid rgba(69, 7, 23, 0.20)', background: 'rgba(219, 184, 190, 0.90)', fontFamily: font, fontSize: '0.88rem', color: accent, outline: 'none', transition: 'border-color 0.2s, box-shadow 0.2s', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -2167,7 +2185,9 @@ export default function Calendar() {
               {selectedEvType && (
                 <span style={{ fontSize: '0.72rem', fontWeight: 600, background: `${selectedEvType.color}18`, border: `1px solid ${selectedEvType.color}35`, color: selectedEvType.color, padding: '2px 10px', borderRadius: '999px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                   <EventIcon type={selectedEvType.value} size={12} color={selectedEvType.color} /> {selectedShift?.label || selectedEvType.label}
-                  {selectedShift?.start_time && ` · ${selectedShift.start_time.slice(0,5)}${selectedShift.end_time ? '–' + selectedShift.end_time.slice(0,5) : ''}`}
+                  {selectedShift?.start_time
+                    ? ` · ${selectedShift.start_time.slice(0,5)}${selectedShift.end_time ? '–' + selectedShift.end_time.slice(0,5) : ''}`
+                    : (selectedEvType.value === 'work' && !selectedShift?.is_day_off ? ' · Time not specified' : '')}
                 </span>
               )}
             </div>

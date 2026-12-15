@@ -37,8 +37,18 @@ class RosterExtractionResult(BaseModel):
     provider_used: str = Field(description="The AI provider used: gemini or openai")
     model_used: str = Field(description="The specific AI model version used")
     is_schedule: bool = Field(default=True, description="True if the image is a work schedule, roster, or calendar; false otherwise.")
+    has_times: bool = Field(default=True, description="True if explicit shift start/end times are visible; false if working days are marked without times.")
     shifts: list[ShiftExtractionItem] = Field(default_factory=list)
     notes: Optional[str] = Field(default=None, description="Any observations or warnings from the AI")
+
+
+class FileVerificationResult(BaseModel):
+    """Result of pre-analysis AI check to identify what kind of image/file was uploaded."""
+    is_schedule: bool = Field(default=True)
+    detected_type: str = Field(default="Work Schedule")
+    has_times: bool = Field(default=True)
+    confidence: Literal["high", "medium", "low"] = Field(default="medium")
+    reason: str = Field(default="")
 
 
 def _build_roster_prompt(employee_name: str | None = None) -> str:
@@ -115,6 +125,7 @@ GENERAL RULES (apply to both formats)
 Return ONLY a valid JSON object with this schema — no extra text:
 {{
   "is_schedule": true or false,
+  "has_times": true or false,
   "shifts": [
     {{
       "shift_date": "YYYY-MM-DD",
@@ -124,7 +135,7 @@ Return ONLY a valid JSON object with this schema — no extra text:
       "raw_text": "exact text seen for this date"
     }}
   ],
-  "notes": "Format detected (A or B), or reason why image is not a schedule, employee found or not found, any ambiguity"
+  "notes": "Format detected (A or B), whether shift times are shown, or reason why image is not a schedule, employee found or not found, any ambiguity"
 }}"""
 
 
@@ -171,14 +182,17 @@ def _extract_with_gemini(image_bytes: bytes, mime_type: str, api_key: str, model
 
                 if isinstance(parsed_data, list):
                     is_schedule = True
+                    has_times = any(item.get("start_time") for item in parsed_data if isinstance(item, dict))
                     raw_shifts = parsed_data
                     notes = None
                 elif isinstance(parsed_data, dict):
                     is_schedule = bool(parsed_data.get("is_schedule", True))
                     raw_shifts = parsed_data.get("shifts", []) if is_schedule else []
+                    has_times = bool(parsed_data.get("has_times", any(item.get("start_time") for item in raw_shifts if isinstance(item, dict))))
                     notes = parsed_data.get("notes")
                 else:
                     is_schedule = False
+                    has_times = False
                     raw_shifts = []
                     notes = "Could not recognize a valid schedule in this image."
 
@@ -187,6 +201,7 @@ def _extract_with_gemini(image_bytes: bytes, mime_type: str, api_key: str, model
                     provider_used="gemini",
                     model_used=model,
                     is_schedule=is_schedule,
+                    has_times=has_times,
                     shifts=shifts,
                     notes=notes,
                 )
@@ -235,14 +250,17 @@ def _extract_with_openai(image_bytes: bytes, mime_type: str, api_key: str, model
 
     if isinstance(parsed_data, list):
         is_schedule = True
+        has_times = any(item.get("start_time") for item in parsed_data if isinstance(item, dict))
         raw_shifts = parsed_data
         notes = None
     elif isinstance(parsed_data, dict):
         is_schedule = bool(parsed_data.get("is_schedule", True))
         raw_shifts = parsed_data.get("shifts", []) if is_schedule else []
+        has_times = bool(parsed_data.get("has_times", any(item.get("start_time") for item in raw_shifts if isinstance(item, dict))))
         notes = parsed_data.get("notes")
     else:
         is_schedule = False
+        has_times = False
         raw_shifts = []
         notes = "Could not recognize a valid schedule in this image."
 
@@ -251,6 +269,7 @@ def _extract_with_openai(image_bytes: bytes, mime_type: str, api_key: str, model
         provider_used="openai",
         model_used=model_name,
         is_schedule=is_schedule,
+        has_times=has_times,
         shifts=shifts,
         notes=notes,
     )
@@ -372,3 +391,93 @@ def extract_shifts_from_image(
     except Exception as e:
         print(f"[WARN] AI vision extraction error: {e}. Falling back to demo schedule.")
         return _generate_mock_shifts(f"AI extraction error ({e}) — demo schedule used")
+
+
+def verify_schedule_file(image_path: str, mime_type: Optional[str] = None) -> FileVerificationResult:
+    """
+    Lightweight pre-analysis check that identifies what kind of image/file was uploaded
+    and whether it appears to be a work schedule (and whether shift times are shown).
+    """
+    if not os.path.exists(image_path):
+        raise FileNotFoundError(f"File not found at: {image_path}")
+
+    if not mime_type or mime_type == "application/octet-stream":
+        lower_path = image_path.lower()
+        if lower_path.endswith(".png"):
+            mime_type = "image/png"
+        elif lower_path.endswith(".webp"):
+            mime_type = "image/webp"
+        else:
+            mime_type = "image/jpeg"
+
+    if mime_type in ("image/jfif", "image/pjpeg"):
+        mime_type = "image/jpeg"
+
+    with open(image_path, "rb") as f:
+        image_bytes = f.read()
+
+    gemini_key = os.getenv("GEMINI_API_KEY")
+    openai_key = os.getenv("OPENAI_API_KEY")
+
+    prompt = """Inspect this image briefly and identify what type of image/file it is.
+Determine:
+1. "is_schedule": true if it looks like a work schedule, shift roster, timetable, or calendar with marked shifts/days; false otherwise.
+2. "detected_type": short label of what the image is (e.g. "Work Schedule Table", "Monthly Calendar Schedule", "Selfie / Photo", "Receipt", "Chat Screenshot", "Meme").
+3. "has_times": true if explicit shift start/end times (like 9:00-17:00 or AM/PM) are visible; false if only working days are marked or it is not a schedule.
+4. "confidence": "high", "medium", or "low".
+5. "reason": one concise sentence explaining what you see.
+
+Return ONLY valid JSON:
+{"is_schedule": true, "detected_type": "...", "has_times": true, "confidence": "high", "reason": "..."}"""
+
+    if not gemini_key and not openai_key:
+        return FileVerificationResult(
+            is_schedule=True,
+            detected_type="Schedule Image (Demo Mode)",
+            has_times=True,
+            confidence="medium",
+            reason="AI key not configured — ready for demo preview if you confirm this is a work schedule.",
+        )
+
+    try:
+        if gemini_key:
+            from google import genai
+            from google.genai import types
+            client = genai.Client(api_key=gemini_key)
+            image_part = types.Part.from_bytes(data=image_bytes, mime_type=mime_type)
+            model = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+            res = client.models.generate_content(
+                model=model,
+                contents=[image_part, prompt],
+                config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.1),
+            )
+            data = json.loads(_clean_json_string(res.text))
+            return FileVerificationResult(**data)
+        elif openai_key:
+            from openai import OpenAI
+            client = OpenAI(api_key=openai_key)
+            b64 = base64.b64encode(image_bytes).decode("utf-8")
+            res = client.chat.completions.create(
+                model=os.getenv("OPENAI_MODEL", "gpt-4o"),
+                messages=[{
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {"type": "image_url", "image_url": {"url": f"data:{mime_type};base64,{b64}"}},
+                    ],
+                }],
+                response_format={"type": "json_object"},
+                temperature=0.1,
+            )
+            data = json.loads(_clean_json_string(res.choices[0].message.content))
+            return FileVerificationResult(**data)
+    except Exception as e:
+        return FileVerificationResult(
+            is_schedule=True,
+            detected_type="Unverified Image",
+            has_times=False,
+            confidence="low",
+            reason=f"Could not auto-verify ({e}). Please confirm whether this is a work schedule.",
+        )
+
+    return FileVerificationResult()

@@ -6,7 +6,7 @@ from typing import Optional
 from sqlmodel import Session, select
 from database.db import get_session
 from database.models import Shift
-from services.vision import extract_shifts_from_image
+from services.vision import extract_shifts_from_image, verify_schedule_file
 
 # All shift-related endpoints grouped under /shifts
 router = APIRouter(prefix="/shifts", tags=["shifts"])
@@ -25,6 +25,48 @@ ALLOWED_TYPES = {
     "image/pjpeg", "image/gif", "application/octet-stream"
 }
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".jfif", ".pjpeg", ".gif"}
+
+
+# Pre-analysis endpoint: ask AI to identify what type of file/image was uploaded before running full extraction
+@router.post("/verify")
+async def verify_roster_file(file: UploadFile = File(...)):
+    ext = os.path.splitext(file.filename or "")[1].lower()
+    is_valid_type = (
+        (file.content_type and (file.content_type.startswith("image/") or file.content_type in ALLOWED_TYPES))
+        or ext in IMAGE_EXTENSIONS
+    )
+    if not is_valid_type:
+        return {
+            "filename": file.filename,
+            "is_schedule": False,
+            "detected_type": f"Non-image file ({ext or file.content_type or 'unknown'})",
+            "has_times": False,
+            "confidence": "high",
+            "reason": "This file is not a schedule image (PNG, JPEG, WebP, etc.).",
+        }
+
+    unique_filename = f"{uuid.uuid4().hex}_{file.filename}"
+    file_path = os.path.join(UPLOAD_DIR, unique_filename)
+    try:
+        with open(file_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+        verification = verify_schedule_file(file_path, mime_type=file.content_type)
+        return {
+            "filename": file.filename,
+            "is_schedule": verification.is_schedule,
+            "detected_type": verification.detected_type,
+            "has_times": verification.has_times,
+            "confidence": verification.confidence,
+            "reason": verification.reason,
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"File verification failed: {str(e)}")
+    finally:
+        if os.path.exists(file_path):
+            try:
+                os.remove(file_path)
+            except OSError:
+                pass
 
 
 # Endpoint to upload a roster screenshot and extract/upsert shifts with AI
@@ -141,6 +183,7 @@ async def upload_roster(
         "message": f"Successfully parsed and saved {len(saved_shifts)} dates ({working_shifts} shifts, {days_off} days off)!",
         "provider_used": extraction.provider_used,
         "model_used": extraction.model_used,
+        "has_times": extraction.has_times,
         "notes": extraction.notes,
         "saved_count": len(saved_shifts),
         "working_shifts_count": working_shifts,

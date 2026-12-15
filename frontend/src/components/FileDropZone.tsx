@@ -12,8 +12,10 @@ import {
   Heart,
   X,
   FileWarning,
+  ShieldCheck,
+  Check,
 } from 'lucide-react'
-import { uploadFiles, type UploadSummary } from '../services/api'
+import { uploadFiles, verifyScheduleFile, type UploadSummary, type FileVerificationResult } from '../services/api'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -96,10 +98,15 @@ export default function FileDropZone() {
     localStorage.setItem('pooks_employee_name', val)
   }
 
-  // Upload state
+  // Upload & pre-verification state
   const [uploadStatus, setUploadStatus] = useState<UploadStatus>('idle')
   const [uploadProgress, setUploadProgress] = useState({ completed: 0, total: 0, currentFile: '' })
   const [uploadSummary, setUploadSummary] = useState<UploadSummary | null>(null)
+  const [verifyBeforeAnalyze, setVerifyBeforeAnalyze] = useState(true)
+  const [isVerifying, setIsVerifying] = useState(false)
+  const [verificationModal, setVerificationModal] = useState<{
+    items: (FileVerificationResult & { id: string; confirmed: boolean })[]
+  } | null>(null)
   const [mixedErrorModal, setMixedErrorModal] = useState<{
     failedFiles: { filename: string; error: string }[]
     succeededCount: number
@@ -159,19 +166,20 @@ export default function FileDropZone() {
     setUploadStatus('idle')
     setUploadSummary(null)
     setMixedErrorModal(null)
+    setVerificationModal(null)
   }
 
-  // Submit / upload all files
-  const handleSubmit = async () => {
-    if (entries.length === 0 || uploadStatus === 'uploading') return
+  // Run full AI extraction on a list of entries
+  const runExtraction = async (targetEntries: FileEntry[]) => {
+    if (targetEntries.length === 0) return
 
     setUploadStatus('uploading')
     setUploadSummary(null)
     setMixedErrorModal(null)
-    setUploadProgress({ completed: 0, total: entries.length, currentFile: '' })
+    setUploadProgress({ completed: 0, total: targetEntries.length, currentFile: '' })
 
     try {
-      const files = entries.map(e => e.file)
+      const files = targetEntries.map(e => e.file)
       const summary = await uploadFiles(files, employeeName.trim() || undefined, (completed, total, currentFile) => {
         setUploadProgress({ completed, total, currentFile })
       })
@@ -193,12 +201,57 @@ export default function FileDropZone() {
       // If all succeeded, clear entries after a brief delay so user sees the summary
       if (summary.failedCount === 0) {
         setTimeout(() => {
-          entries.forEach(e => { if (e.preview) URL.revokeObjectURL(e.preview) })
+          targetEntries.forEach(e => { if (e.preview) URL.revokeObjectURL(e.preview) })
           setEntries([])
         }, 3000)
       }
     } catch {
       setUploadStatus('error')
+    }
+  }
+
+  // Submit handler: optionally verify file types with AI before analyzing
+  const handleSubmit = async () => {
+    if (entries.length === 0 || uploadStatus === 'uploading' || isVerifying) return
+
+    if (!verifyBeforeAnalyze) {
+      await runExtraction(entries)
+      return
+    }
+
+    setIsVerifying(true)
+    setUploadSummary(null)
+    setMixedErrorModal(null)
+
+    try {
+      const results = await Promise.all(
+        entries.map(async entry => {
+          const res = await verifyScheduleFile(entry.file)
+          return {
+            ...res,
+            id: entry.id,
+            confirmed: res.is_schedule,
+          }
+        })
+      )
+      setVerificationModal({ items: results })
+    } finally {
+      setIsVerifying(false)
+    }
+  }
+
+  const handleConfirmVerification = async () => {
+    if (!verificationModal) return
+    const confirmedIds = new Set(verificationModal.items.filter(i => i.confirmed).map(i => i.id))
+    const confirmedEntries = entries.filter(e => confirmedIds.has(e.id))
+    // Revoke previews of skipped entries and keep only confirmed ones
+    entries.forEach(e => {
+      if (!confirmedIds.has(e.id) && e.preview) URL.revokeObjectURL(e.preview)
+    })
+    setEntries(confirmedEntries)
+    setVerificationModal(null)
+    if (confirmedEntries.length > 0) {
+      await runExtraction(confirmedEntries)
     }
   }
 
@@ -644,26 +697,59 @@ export default function FileDropZone() {
               </p>
             </div>
 
+            {/* ── AI Pre-verification option ── */}
+            {uploadStatus !== 'done' && (
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '10px',
+                  padding: '10px 12px',
+                  borderRadius: '12px',
+                  background: 'rgba(219, 184, 190, 0.45)',
+                  border: '1px solid rgba(69, 7, 23, 0.16)',
+                  cursor: isUploading || isVerifying ? 'not-allowed' : 'pointer',
+                  fontFamily: "'Average Sans', sans-serif",
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={verifyBeforeAnalyze}
+                  onChange={e => setVerifyBeforeAnalyze(e.target.checked)}
+                  disabled={isUploading || isVerifying}
+                  style={{ accentColor: '#e5164c', marginTop: '2px', width: '15px', height: '15px', cursor: 'pointer' }}
+                />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                  <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#000000', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                    <ShieldCheck size={14} strokeWidth={2.1} color="#e5164c" /> Verify file type with AI first
+                  </span>
+                  <span style={{ fontSize: '0.68rem', color: '#000000', opacity: 0.72, lineHeight: 1.4 }}>
+                    Ask AI to identify each file and let you confirm it&apos;s a work schedule before analyzing
+                  </span>
+                </div>
+              </label>
+            )}
+
             {/* ── Submit / Confirm button ── */}
             {uploadStatus !== 'done' && (
               <button
                 id="submit-files-btn"
                 onClick={handleSubmit}
-                disabled={isUploading}
+                disabled={isUploading || isVerifying}
                 style={{
                   padding: '12px 28px',
                   borderRadius: '14px',
                   border: 'none',
-                  cursor: isUploading ? 'not-allowed' : 'pointer',
+                  cursor: isUploading || isVerifying ? 'not-allowed' : 'pointer',
                   fontFamily: "'Average Sans', sans-serif",
                   fontSize: '0.92rem',
                   fontWeight: 600,
                   letterSpacing: '0.04em',
                   color: '#ffffff',
-                  background: isUploading
+                  background: isUploading || isVerifying
                     ? 'rgba(69, 7, 23, 0.45)'
                     : 'linear-gradient(135deg, #e5164c 0%, #450717 100%)',
-                  boxShadow: isUploading
+                  boxShadow: isUploading || isVerifying
                     ? 'none'
                     : '0 4px 20px rgba(229, 22, 76, 0.30), 0 1px 4px rgba(69, 7, 23, 0.20)',
                   transition: 'all 0.3s ease',
@@ -676,19 +762,30 @@ export default function FileDropZone() {
                   marginTop: '2px',
                 }}
                 onMouseEnter={e => {
-                  if (!isUploading) {
+                  if (!isUploading && !isVerifying) {
                     e.currentTarget.style.transform = 'translateY(-2px)'
                     e.currentTarget.style.boxShadow = '0 8px 30px rgba(229, 22, 76, 0.40), 0 2px 8px rgba(69, 7, 23, 0.28)'
                   }
                 }}
                 onMouseLeave={e => {
-                  if (!isUploading) {
+                  if (!isUploading && !isVerifying) {
                     e.currentTarget.style.transform = 'translateY(0)'
                     e.currentTarget.style.boxShadow = '0 4px 20px rgba(229, 22, 76, 0.30), 0 1px 4px rgba(69, 7, 23, 0.20)'
                   }
                 }}
               >
-                {isUploading ? (
+                {isVerifying ? (
+                  <>
+                    <span style={{
+                      display: 'inline-block', width: '16px', height: '16px',
+                      border: '2px solid rgba(254,250,255,0.3)',
+                      borderTopColor: '#FEFAFF',
+                      borderRadius: '50%',
+                      animation: 'spin 0.8s linear infinite',
+                    }} />
+                    Verifying file type…
+                  </>
+                ) : isUploading ? (
                   <>
                     <span style={{
                       display: 'inline-block', width: '16px', height: '16px',
@@ -701,7 +798,7 @@ export default function FileDropZone() {
                   </>
                 ) : (
                   <>
-                    <Sparkles size={15} strokeWidth={2} /> Confirm & Analyze
+                    <Sparkles size={15} strokeWidth={2} /> {verifyBeforeAnalyze ? 'Verify & Analyze' : 'Confirm & Analyze'}
                   </>
                 )}
               </button>
@@ -709,6 +806,215 @@ export default function FileDropZone() {
           </div>
         )}
       </section>
+
+      {/* ── Pre-analysis AI File Verification Pop-up ── */}
+      <AnimatePresence>
+        {verificationModal && (
+          <motion.div
+            key="fdz-verify-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setVerificationModal(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 120,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '20px',
+              backgroundColor: 'rgba(69, 7, 23, 0.28)',
+              backdropFilter: 'blur(8px)',
+              WebkitBackdropFilter: 'blur(8px)',
+            }}
+          >
+            <motion.div
+              key="fdz-verify-card"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="fdz-verify-title"
+              initial={{ opacity: 0, scale: 0.95, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              onClick={e => e.stopPropagation()}
+              style={{
+                width: '100%',
+                maxWidth: '480px',
+                background: 'rgba(199, 146, 158, 0.45)',
+                backdropFilter: 'blur(20px)',
+                WebkitBackdropFilter: 'blur(20px)',
+                borderRadius: '24px',
+                padding: '24px 26px',
+                border: '1px solid rgba(69, 7, 23, 0.24)',
+                boxShadow: '0 20px 50px rgba(69, 7, 23, 0.22)',
+                fontFamily: "'Average Sans', sans-serif",
+                color: '#000000',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '14px',
+                textAlign: 'left',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
+                <div>
+                  <p style={{ margin: 0, fontSize: '0.68rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: '#e5164c', fontWeight: 700 }}>
+                    AI File Check
+                  </p>
+                  <h2 id="fdz-verify-title" style={{ margin: '4px 0 0', fontSize: '1.08rem', fontFamily: "'Rammetto One', cursive", color: '#450717' }}>
+                    Confirm Work Schedule Files
+                  </h2>
+                </div>
+                <button
+                  onClick={() => setVerificationModal(null)}
+                  aria-label="Close verification popup"
+                  style={{
+                    background: 'rgba(69, 7, 23, 0.08)',
+                    border: 'none',
+                    borderRadius: '8px',
+                    width: '30px',
+                    height: '30px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    color: '#450717',
+                  }}
+                >
+                  <X size={15} strokeWidth={2.2} />
+                </button>
+              </div>
+
+              <p style={{ margin: 0, fontSize: '0.8rem', color: '#000000', opacity: 0.85, lineHeight: 1.5 }}>
+                Please confirm whether each file below is a work schedule image before the AI extracts your shifts:
+              </p>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '260px', overflowY: 'auto' }}>
+                {verificationModal.items.map(item => (
+                  <div
+                    key={item.id}
+                    style={{
+                      padding: '12px 14px',
+                      borderRadius: '14px',
+                      background: 'rgba(219, 184, 190, 0.45)',
+                      border: `1px solid ${item.confirmed ? 'rgba(69, 7, 23, 0.25)' : 'rgba(229, 22, 76, 0.35)'}`,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '6px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#450717', wordBreak: 'break-word' }}>
+                        {item.filename}
+                      </span>
+                      <span style={{
+                        fontSize: '0.66rem',
+                        fontWeight: 700,
+                        padding: '2px 8px',
+                        borderRadius: '999px',
+                        background: item.is_schedule ? 'rgba(69, 7, 23, 0.12)' : 'rgba(229, 22, 76, 0.14)',
+                        color: item.is_schedule ? '#450717' : '#e5164c',
+                      }}>
+                        {item.detected_type}
+                      </span>
+                    </div>
+
+                    <p style={{ margin: 0, fontSize: '0.74rem', color: '#000000', opacity: 0.8, lineHeight: 1.4 }}>
+                      {item.reason}
+                      {item.is_schedule && !item.has_times ? ' (No shift times shown — days will be marked as working without specific times.)' : ''}
+                    </p>
+
+                    <div style={{ display: 'flex', gap: '8px', marginTop: '2px' }}>
+                      <button
+                        type="button"
+                        onClick={() => setVerificationModal(prev => prev ? {
+                          items: prev.items.map(x => x.id === item.id ? { ...x, confirmed: true } : x)
+                        } : null)}
+                        style={{
+                          flex: 1,
+                          padding: '6px 10px',
+                          borderRadius: '8px',
+                          border: item.confirmed ? '1.5px solid #450717' : '1px solid rgba(69, 7, 23, 0.2)',
+                          background: item.confirmed ? '#450717' : 'transparent',
+                          color: item.confirmed ? '#ffffff' : '#000000',
+                          fontSize: '0.72rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '4px',
+                        }}
+                      >
+                        <Check size={12} strokeWidth={2.3} /> Yes, Work Schedule
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setVerificationModal(prev => prev ? {
+                          items: prev.items.map(x => x.id === item.id ? { ...x, confirmed: false } : x)
+                        } : null)}
+                        style={{
+                          padding: '6px 12px',
+                          borderRadius: '8px',
+                          border: !item.confirmed ? '1.5px solid #e5164c' : '1px solid rgba(69, 7, 23, 0.2)',
+                          background: !item.confirmed ? '#e5164c' : 'transparent',
+                          color: !item.confirmed ? '#ffffff' : '#000000',
+                          fontSize: '0.72rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Skip
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '4px' }}>
+                <button
+                  type="button"
+                  onClick={() => setVerificationModal(null)}
+                  style={{
+                    padding: '9px 16px',
+                    borderRadius: '12px',
+                    border: '1px solid rgba(69, 7, 23, 0.25)',
+                    background: 'rgba(219, 184, 190, 0.45)',
+                    color: '#000000',
+                    fontSize: '0.8rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={verificationModal.items.filter(i => i.confirmed).length === 0}
+                  onClick={handleConfirmVerification}
+                  style={{
+                    padding: '9px 20px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    background: verificationModal.items.filter(i => i.confirmed).length === 0
+                      ? 'rgba(69, 7, 23, 0.35)'
+                      : 'linear-gradient(135deg, #e5164c 0%, #450717 100%)',
+                    color: '#ffffff',
+                    fontSize: '0.8rem',
+                    fontWeight: 600,
+                    cursor: verificationModal.items.filter(i => i.confirmed).length === 0 ? 'not-allowed' : 'pointer',
+                    boxShadow: '0 4px 16px rgba(229, 22, 76, 0.28)',
+                  }}
+                >
+                  Analyze Confirmed ({verificationModal.items.filter(i => i.confirmed).length})
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ── Mixed-batch non-schedule error pop-up ── */}
       <AnimatePresence>

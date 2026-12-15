@@ -265,11 +265,21 @@ export interface UploadResult {
   message: string
   provider_used?: string
   model_used?: string
+  has_times?: boolean
   notes?: string
   saved_count: number
   working_shifts_count?: number
   days_off_count: number
   shifts: Shift[]
+}
+
+export interface FileVerificationResult {
+  filename: string
+  is_schedule: boolean
+  detected_type: string
+  has_times: boolean
+  confidence: 'high' | 'medium' | 'low'
+  reason: string
 }
 
 export interface UploadSummary {
@@ -314,6 +324,38 @@ function generateClientMockShifts(): Shift[] {
       created_at: new Date().toISOString(),
     }
   })
+}
+
+/**
+ * Ask the AI to inspect and identify what type of file/image was added
+ * before running full schedule extraction.
+ */
+export async function verifyScheduleFile(file: File): Promise<FileVerificationResult> {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  try {
+    const res = await fetch(`${API_BASE}/shifts/verify`, {
+      method: 'POST',
+      body: formData,
+    })
+    if (!res.ok) {
+      throw new Error(`Verification request failed (${res.status})`)
+    }
+    return await res.json()
+  } catch {
+    const isImage = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|jfif|pjpeg|gif)$/i.test(file.name)
+    return {
+      filename: file.name,
+      is_schedule: isImage,
+      detected_type: isImage ? 'Image file (offline preview)' : 'Non-image file',
+      has_times: false,
+      confidence: 'low',
+      reason: isImage
+        ? 'Backend unreachable for AI pre-check — please confirm whether this is a work schedule image.'
+        : 'This file does not appear to be a schedule image.',
+    }
+  }
 }
 
 /**
