@@ -41,11 +41,11 @@ export interface WeatherApiResponse<T> {
 
 // ─── API Configuration ────────────────────────────────────────────────────────
 
-export const API_BASE = import.meta.env.VITE_API_URL ?? (
+export const API_BASE = (import.meta.env.VITE_API_URL ?? (
   typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
     ? 'http://127.0.0.1:8000'
-    : '/api'
-)
+    : 'https://jttou.onrender.com'
+)).replace(/\/$/, '')
 
 // ─── Mock Fallback Generator ─────────────────────────────────────────────────
 // Used for previewing when backend or OPENWEATHER_API_KEY is not configured yet.
