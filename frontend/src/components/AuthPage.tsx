@@ -112,9 +112,23 @@ export default function AuthPage() {
         boxSizing: 'border-box',
         overflow: 'hidden',
         fontFamily: "'Average Sans', sans-serif",
-        background: 'url(/bg3.jpg) center center / cover no-repeat',
+        backgroundColor: 'var(--color-bg)',
       }}
     >
+      {/* Smooth blurred background layer to reduce grain */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 0,
+          background: 'url(/bg3.jpg) center center / cover no-repeat',
+          filter: 'blur(6px)',
+          transform: 'scale(1.04)',
+          pointerEvents: 'none',
+        }}
+      />
+
       {/* Main Glassmorphic Card */}
       <div
         style={{

@@ -111,17 +111,29 @@ function AppContent() {
         width: '100%',
         overflowX: 'clip',
         backgroundColor: 'var(--color-bg)',
-        backgroundImage: 'url(/bg3.jpg)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat',
-        backgroundAttachment: 'fixed',
         color: 'var(--color-text)',
         display: 'flex',
         flexDirection: 'column',
         fontFamily: "'Average Sans', sans-serif",
       }}
     >
+      {/* Smooth blurred background layer to reduce grain */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 0,
+          backgroundImage: 'url(/bg3.jpg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+          filter: 'blur(6px)',
+          transform: 'scale(1.04)',
+          pointerEvents: 'none',
+        }}
+      />
+
       <Navbar />
 
       {/* Dropbox (First Hero Section) */}

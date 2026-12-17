@@ -185,7 +185,7 @@ export default function Navbar() {
           </ul>
 
           {/* ── Far Right Controls: User Profile Icon + Mobile Hamburger ── */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginLeft: 'auto' }}>
             {/* User Icon Container & Pop Up Zone */}
             {currentUser && (
               <div
@@ -527,27 +527,29 @@ export default function Navbar() {
                 style={{
                   listStyle: 'none',
                   margin: 0,
-                  padding: '8px 16px 16px',
+                  padding: '8px 20px 16px',
                   display: 'flex',
                   flexDirection: 'column',
+                  alignItems: 'flex-end',
                   gap: '4px',
                 }}
               >
                 {navLinks.map(({ label, href }) => {
                   const isActive = active === label
                   return (
-                    <li key={label}>
+                    <li key={label} style={{ width: '100%', textAlign: 'right' }}>
                       <a
                         href={href}
                         onClick={() => handleNav(label)}
                         style={{
-                          display: 'block',
-                          padding: '12px 16px',
+                          display: 'inline-block',
+                          padding: '10px 16px',
                           borderRadius: '10px',
                           fontSize: '1rem',
                           fontWeight: 600,
                           fontFamily: "'Average Sans', sans-serif",
                           textDecoration: 'none',
+                          textAlign: 'right',
                           color: isActive ? '#e5164c' : '#000000',
                           textShadow: navTextShadow,
                           backgroundColor: 'transparent',
