@@ -102,6 +102,7 @@ export default function FileDropZone() {
   const [uploadStatus, setUploadStatus] = useState<UploadStatus>('idle')
   const [uploadProgress, setUploadProgress] = useState({ completed: 0, total: 0, currentFile: '' })
   const [uploadSummary, setUploadSummary] = useState<UploadSummary | null>(null)
+  const [rateLimitNotice, setRateLimitNotice] = useState<string | null>(null)
   const [verifyBeforeAnalyze, setVerifyBeforeAnalyze] = useState(true)
   const [isVerifying, setIsVerifying] = useState(false)
   const [verificationModal, setVerificationModal] = useState<{
@@ -186,6 +187,14 @@ export default function FileDropZone() {
 
       setUploadSummary(summary)
       setUploadStatus(summary.failedCount > 0 && summary.successCount === 0 ? 'error' : 'done')
+      if (summary.rateLimited) {
+        setRateLimitNotice(
+          summary.rateLimitMessage ||
+          (summary.fallbackMode === 'non-ai'
+            ? 'Free-tier AI rate limit is currently ongoing. Your file was analyzed with the non-AI local parser.'
+            : 'Free-tier AI rate limit is currently ongoing. AI analysis stopped to stay within the limit — showing the demo version of the website.')
+        )
+      }
 
       const failedResults = summary.results.filter(r => r.error)
       if (summary.successCount > 0 && failedResults.length > 0) {
@@ -234,6 +243,13 @@ export default function FileDropZone() {
           }
         })
       )
+      const rlItem = results.find(r => r.rate_limited)
+      if (rlItem) {
+        setRateLimitNotice(
+          rlItem.rate_limit_message ||
+          'Free-tier AI rate limit is currently ongoing. Continuing will use non-AI parsing if possible or the demo version of the website.'
+        )
+      }
       setVerificationModal({ items: results })
     } finally {
       setIsVerifying(false)
@@ -590,6 +606,40 @@ export default function FileDropZone() {
                     transition: 'width 0.4s ease',
                   }} />
                 </div>
+              </div>
+            )}
+
+            {/* ── Free-tier AI Rate Limit Notice ── */}
+            {rateLimitNotice && (
+              <div style={{
+                padding: '12px 14px',
+                borderRadius: '12px',
+                background: 'rgba(199, 146, 158, 0.45)',
+                border: '1px solid rgba(229, 22, 76, 0.35)',
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: '10px',
+              }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                  <FileWarning size={16} strokeWidth={2.1} color="#e5164c" style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#e5164c', fontFamily: "'Average Sans', sans-serif" }}>
+                      Free-Tier AI Rate Limit Ongoing
+                    </span>
+                    <span style={{ fontSize: '0.73rem', color: '#000000', opacity: 0.85, lineHeight: 1.45 }}>
+                      {rateLimitNotice}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setRateLimitNotice(null)}
+                  aria-label="Dismiss rate limit notice"
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#450717', padding: '2px', opacity: 0.65 }}
+                >
+                  <X size={14} strokeWidth={2.2} />
+                </button>
               </div>
             )}
 

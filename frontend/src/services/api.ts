@@ -266,6 +266,9 @@ export interface UploadResult {
   provider_used?: string
   model_used?: string
   has_times?: boolean
+  rate_limited?: boolean
+  rate_limit_message?: string | null
+  fallback_mode?: 'non-ai' | 'demo' | null
   notes?: string
   saved_count: number
   working_shifts_count?: number
@@ -279,6 +282,8 @@ export interface FileVerificationResult {
   detected_type: string
   has_times: boolean
   confidence: 'high' | 'medium' | 'low'
+  rate_limited?: boolean
+  rate_limit_message?: string | null
   reason: string
 }
 
@@ -288,6 +293,9 @@ export interface UploadSummary {
   failedCount: number
   totalShifts: number
   totalDaysOff: number
+  rateLimited?: boolean
+  rateLimitMessage?: string | null
+  fallbackMode?: 'non-ai' | 'demo' | null
   results: { filename: string; result?: UploadResult; error?: string; isNotSchedule?: boolean }[]
 }
 
@@ -423,6 +431,11 @@ export async function uploadFiles(
       summary.successCount++
       summary.totalShifts += result.saved_count
       summary.totalDaysOff += result.days_off_count
+      if (result.rate_limited) {
+        summary.rateLimited = true
+        summary.rateLimitMessage = result.rate_limit_message || summary.rateLimitMessage
+        summary.fallbackMode = result.fallback_mode || summary.fallbackMode
+      }
       summary.results.push({ filename: file.name, result })
     } catch (err: any) {
       console.warn(`Upload attempt for ${file.name} encountered issue:`, err)
