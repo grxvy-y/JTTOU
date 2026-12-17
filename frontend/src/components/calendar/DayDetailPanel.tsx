@@ -12,12 +12,11 @@ interface Props {
   onEditMine: () => void;
 }
 
-export function DayDetailPanel({ dateKey, dateLabel, users, isListMode, onClose, onEditMine }: Props) {
+export function DayDetailPanel({ dateLabel, users, isListMode, onClose, onEditMine }: Props) {
   const busyUsers = useMemo(() => users.filter(u => u.shift && !(u.shift.is_day_off)), [users]);
   const freeUsers = useMemo(() => users.filter(u => !u.shift || u.shift.is_day_off), [users]);
   const allBusy = busyUsers.length === users.length && users.length > 0;
   const allFree = busyUsers.length === 0;
-  const bothBusy = users.length >= 2 && users.slice(0, 2).every(u => u.shift && !u.shift.is_day_off);
 
   return (
     <div style={{
@@ -80,7 +79,6 @@ export function DayDetailPanel({ dateKey, dateLabel, users, isListMode, onClose,
       {isListMode ? (
         <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '12px', overflowY: 'auto', maxHeight: 'calc(100vh - 200px)' }}>
           {users.map(u => {
-            const isUserBusy = u.shift && !u.shift.is_day_off;
             return (
               <div key={u.id} style={{
                 padding: '12px 14px',
@@ -163,7 +161,7 @@ export function DayDetailPanel({ dateKey, dateLabel, users, isListMode, onClose,
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: u.color, flexShrink: 0 }} />
-                  <span style={{ fontSize: '0.74rem', fontWeight: 700, color: u.color, fontFamily, letterSpacing: '0.02em' }}>{u.displayName}</span>
+                  <span style={{ fontSize: '0.74rem', fontWeight: 700, color: u.color, fontFamily: font, letterSpacing: '0.02em' }}>{u.displayName}</span>
                 </div>
                 <span style={{ fontSize: '0.58rem', padding: '1px 6px', borderRadius: '6px', background: `${u.color}15`, color: u.color, fontWeight: 700, letterSpacing: '0.04em' }}>{u.badgeText}</span>
               </div>

@@ -1,4 +1,6 @@
 // Calendar helper functions moved from Calendar.tsx
+import { YEAR_RANGE_BEHIND, YEAR_RANGE_AHEAD, EVENT_TYPES } from '../constants/calendar';
+import type { LocalShift } from '../types/calendar';
 
 export function getDaysInMonth(year: number, month: number) {
   return new Date(year, month + 1, 0).getDate();

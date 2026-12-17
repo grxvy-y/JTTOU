@@ -1,8 +1,9 @@
 // DayCell component extracted from Calendar.tsx
 import { useState } from 'react';
 import { getEventType } from '../../utils/calendarHelpers';
-import type { WeatherData, LocalShift } from '../../services/api';
-import { accent, primary, text, font } from '../../styles'; // Assuming these are defined globally; otherwise import from constants
+import type { WeatherData } from '../../services/api';
+import type { LocalShift } from '../../types/calendar';
+import { accent, text, font } from '../../styles';
 
 interface Props {
   day: number | null;

@@ -22,13 +22,9 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 ALLOWED_TYPES = {
     "image/jpeg", "image/png", "image/webp", "image/jfif", "image/jpg",
-    "image/pjpeg", "image/gif", "application/octet-stream",
-    "text/plain", "text/csv", "text/markdown",
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "image/pjpeg", "image/gif", "application/octet-stream"
 }
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".jfif", ".pjpeg", ".gif"}
-TEXT_OR_SHEET_EXTENSIONS = {".txt", ".csv", ".md", ".xlsx"}
-SUPPORTED_EXTENSIONS = IMAGE_EXTENSIONS | TEXT_OR_SHEET_EXTENSIONS
 
 
 # Pre-analysis endpoint: ask AI to identify what type of file/image was uploaded before running full extraction
@@ -37,18 +33,16 @@ async def verify_roster_file(file: UploadFile = File(...)):
     ext = os.path.splitext(file.filename or "")[1].lower()
     is_valid_type = (
         (file.content_type and (file.content_type.startswith("image/") or file.content_type in ALLOWED_TYPES))
-        or ext in SUPPORTED_EXTENSIONS
+        or ext in IMAGE_EXTENSIONS
     )
     if not is_valid_type:
         return {
             "filename": file.filename,
             "is_schedule": False,
-            "detected_type": f"Unsupported file ({ext or file.content_type or 'unknown'})",
+            "detected_type": f"Non-image file ({ext or file.content_type or 'unknown'})",
             "has_times": False,
             "confidence": "high",
-            "rate_limited": False,
-            "rate_limit_message": None,
-            "reason": "This file is not a supported schedule image, text, CSV, or XLSX file.",
+            "reason": "This file is not a schedule image (PNG, JPEG, WebP, etc.).",
         }
 
     unique_filename = f"{uuid.uuid4().hex}_{file.filename}"
@@ -63,8 +57,6 @@ async def verify_roster_file(file: UploadFile = File(...)):
             "detected_type": verification.detected_type,
             "has_times": verification.has_times,
             "confidence": verification.confidence,
-            "rate_limited": verification.rate_limited,
-            "rate_limit_message": verification.rate_limit_message,
             "reason": verification.reason,
         }
     except Exception as e:
@@ -88,7 +80,7 @@ async def upload_roster(
     ext = os.path.splitext(file.filename or "")[1].lower()
     is_valid_type = (
         (file.content_type and (file.content_type.startswith("image/") or file.content_type in ALLOWED_TYPES))
-        or ext in SUPPORTED_EXTENSIONS
+        or ext in IMAGE_EXTENSIONS
     )
     if not is_valid_type:
         raise HTTPException(
@@ -139,10 +131,6 @@ async def upload_roster(
             "message": "AI processed the image, but no shift dates were detected.",
             "provider_used": extraction.provider_used,
             "model_used": extraction.model_used,
-            "has_times": extraction.has_times,
-            "rate_limited": extraction.rate_limited,
-            "rate_limit_message": extraction.rate_limit_message,
-            "fallback_mode": extraction.fallback_mode,
             "notes": extraction.notes,
             "saved_count": 0,
             "days_off_count": 0,
@@ -196,9 +184,6 @@ async def upload_roster(
         "provider_used": extraction.provider_used,
         "model_used": extraction.model_used,
         "has_times": extraction.has_times,
-        "rate_limited": extraction.rate_limited,
-        "rate_limit_message": extraction.rate_limit_message,
-        "fallback_mode": extraction.fallback_mode,
         "notes": extraction.notes,
         "saved_count": len(saved_shifts),
         "working_shifts_count": working_shifts,

@@ -24,8 +24,9 @@ def create_robust_engine():
         except Exception as e:
             print(f"[WARN] PostgreSQL connection failed ({e}). Falling back to local SQLite database.")
     
-    # Fallback SQLite engine
-    sqlite_url = "sqlite:///./shifts.db"
+    # Fallback SQLite engine (use /tmp on Linux/Vercel serverless where cwd is read-only)
+    sqlite_path = "./shifts.db" if os.name == "nt" else "/tmp/shifts.db"
+    sqlite_url = f"sqlite:///{sqlite_path}"
     return create_engine(sqlite_url, echo=False, connect_args={"check_same_thread": False})
 
 engine = create_robust_engine()
@@ -38,7 +39,8 @@ def init_db():
         SQLModel.metadata.create_all(engine)
     except Exception as e:
         print(f"[WARN] Failed to create tables on primary engine ({e}). Re-initializing on SQLite...")
-        engine = create_engine("sqlite:///./shifts.db", echo=False, connect_args={"check_same_thread": False})
+        sqlite_path = "./shifts.db" if os.name == "nt" else "/tmp/shifts.db"
+        engine = create_engine(f"sqlite:///{sqlite_path}", echo=False, connect_args={"check_same_thread": False})
         SQLModel.metadata.create_all(engine)
 
     # Ensure optional columns exist in case table was created with earlier schema

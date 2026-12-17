@@ -1,6 +1,12 @@
+import os
+import sys
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+# Ensure backend/ is on sys.path whether invoked from repo root (Vercel) or backend/
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from database.db import init_db
 from routers.shifts import router as shifts_router
 from routers.weather import router as weather_router
@@ -31,7 +37,7 @@ app.include_router(shifts_router, prefix="/api")
 app.include_router(weather_router)
 app.include_router(weather_router, prefix="/api")
 
-# CORS — allows the React frontend (port 5173 or other local ports) to talk to this backend (port 8000)
+# CORS — allows local dev ports and deployed Vercel / custom frontend origins
 origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
@@ -39,14 +45,15 @@ origins = [
     "http://127.0.0.1:5174",
     "http://localhost:3000",
     "https://jttou.vercel.app",
-    # Allow all Vercel preview deployment URLs
-    "https://*.vercel.app",
 ]
+frontend_url = os.getenv("FRONTEND_URL")
+if frontend_url:
+    origins.append(frontend_url.rstrip("/"))
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?|https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

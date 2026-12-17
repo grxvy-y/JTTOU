@@ -21,7 +21,7 @@ import {
 } from 'lucide-react'
 import { useClickOutside, useCalendarWeather } from '../hooks'
 import { useAuth } from '../context/AuthContext'
-import type { WeatherData, Shift, DayOffWeather } from '../services/api'
+import type { WeatherData, Shift } from '../services/api'
 import { fetchShifts } from '../services/api'
 import { EventIcon, WeatherIcon } from './Icons'
 
@@ -90,7 +90,6 @@ function getWeekBounds(year: number, month: number, day: number) {
 // ─── Inline Style Tokens ──────────────────────────────────────────────────────
 
 const accent  = 'var(--color-accent)'
-const primary = 'var(--color-primary)'
 const text    = 'var(--color-text)'
 const font    = "'Average Sans', sans-serif"
 const ease    = 'cubic-bezier(0.4, 0, 0.2, 1)'
@@ -538,7 +537,6 @@ export interface UserScheduleEntry {
 }
 
 function DayDetailPanel({
-  dateKey,
   dateLabel,
   users,
   isListMode,
@@ -1213,7 +1211,6 @@ export default function Calendar() {
 
   const {
     currentWeather,
-    forecast,
     forecastMap,
     daysOffWeather,
     weatherNotice,
@@ -1223,7 +1220,6 @@ export default function Calendar() {
     setRefreshConfirm,
     refreshStatus,
     setRefreshStatus,
-    setWeatherNotice,
     loadWeather,
   } = useCalendarWeather(city)
 
@@ -1231,7 +1227,6 @@ export default function Calendar() {
   const [editDateKey, setEditDateKey]     = useState<string | null>(null)
   const [resetWeekConfirm, setResetWeekConfirm] = useState(false)
   const [dayDetailOpen, setDayDetailOpen] = useState(false)
-  const [partnerShifts, setPartnerShifts] = useState<LocalShift[]>([])
 
   const loadShifts = async () => {
     try {
@@ -1654,8 +1649,6 @@ export default function Calendar() {
   const weekStartDate     = weekBounds[0]
   const weekEndDate       = weekBounds[6]
   const weekShiftCount    = weekBounds.filter(k => shiftsMap.has(k)).length
-
-  const myDisplayName = currentUser?.firstName || currentUser?.username || 'You'
 
   // Handle day click: select + open detail panel, or toggle off if clicked again
   const handleDayClick = (day: number) => {
