@@ -1,1 +1,100 @@
+@import url('https://fonts.googleapis.com/css2?family=Average+Sans&family=Rammetto+One&display=swap');
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+/* ── Lenis Smooth Scrolling Overrides ── */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ── Design tokens (60% #c7929e & #dbb8be | 30% #450717 | 10% #e5164c | Text #000000) ── */
+:root {
+  --color-text:         #000000;
+  --color-bg:           #c7929e;
+  --color-primary:      #c7929e;
+  --color-secondary:    #dbb8be;
+  --color-navy:         #450717;
+  --color-accent:       #450717;
+  --color-accent-hover: #e5164c;
+  --color-highlight:    #e5164c;
+  --font-heading:       'Rammetto One', cursive;
+  --font-body:          'Average Sans', sans-serif;
+  color-scheme: light;          /* prevents OS dark-mode from hijacking colours */
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* ── Base ── defined AFTER Tailwind so these win over Preflight */
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background-color: #c7929e !important;
+  color: #000000 !important;
+  font-family: 'Average Sans', sans-serif;
+  scrollbar-width: none;          /* Firefox */
+  -ms-overflow-style: none;       /* IE/Edge */
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Rammetto One', cursive;
+}
+
+html::-webkit-scrollbar {
+  display: none;                  /* Chrome, Safari, Opera */
+}
+
+#root {
+  width: 100%;
+  background-color: #c7929e;
+  color: #000000;
+}
+
+/* ── Responsive: desktop — show links, hide hamburger ── */
+@media (min-width: 640px) {
+  .nav-desktop-links { display: flex !important; }
+  .nav-hamburger     { display: none  !important; }
+}
+
+/* ── Responsive: mobile — hide links, show hamburger ── */
+@media (max-width: 639px) {
+  .nav-desktop-links { display: none  !important; }
+  .nav-hamburger     { display: flex  !important; }
+}
+
+/* ── General mobile tweaks ── */
+@media (max-width: 639px) {
+  /* Prevent content from being too wide */
+  main, section {
+    padding-inline: 16px !important;
+  }
+
+  /* Make dropzone full-width on mobile */
+  section[style] > div {
+    max-width: 100% !important;
+  }
+
+  /* Calendar fits narrow screens */
+  section#calendar > section {
+    max-width: 100% !important;
+  }
+}
+
