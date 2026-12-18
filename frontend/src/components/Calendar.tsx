@@ -540,6 +540,7 @@ function DayDetailPanel({
   dateLabel,
   users,
   isListMode,
+  isMobile = false,
   onClose,
   onEditMine,
 }: {
@@ -547,6 +548,7 @@ function DayDetailPanel({
   dateLabel: string
   users: UserScheduleEntry[]
   isListMode: boolean
+  isMobile?: boolean
   onClose: () => void
   onEditMine: () => void
 }) {
@@ -558,16 +560,19 @@ function DayDetailPanel({
 
   return (
     <div style={{
-      width: isListMode ? '480px' : '440px',
-      minWidth: isListMode ? '480px' : '440px',
-      maxWidth: isListMode ? '480px' : '440px',
+      width: isMobile ? '100%' : (isListMode ? '480px' : '440px'),
+      minWidth: isMobile ? 0 : (isListMode ? '480px' : '440px'),
+      maxWidth: isMobile ? '460px' : (isListMode ? '480px' : '440px'),
+      maxHeight: isMobile ? '85vh' : undefined,
       boxSizing: 'border-box',
       borderRadius: '24px',
-      background: 'rgba(219, 184, 190, 0.45)',
-      backdropFilter: 'blur(20px)',
-      WebkitBackdropFilter: 'blur(20px)',
-      border: '1px solid rgba(69, 7, 23, 0.16)',
-      boxShadow: '0 12px 48px rgba(69, 7, 23, 0.14)',
+      background: isMobile ? 'rgba(219, 184, 190, 0.82)' : 'rgba(219, 184, 190, 0.45)',
+      backdropFilter: 'blur(20px) saturate(150%)',
+      WebkitBackdropFilter: 'blur(20px) saturate(150%)',
+      border: '1px solid rgba(69, 7, 23, 0.18)',
+      boxShadow: isMobile
+        ? '0 16px 48px rgba(69, 7, 23, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.45)'
+        : '0 12px 48px rgba(69, 7, 23, 0.14)',
       overflow: 'hidden',
       display: 'flex',
       flexDirection: 'column',
@@ -788,23 +793,26 @@ function DayDetailPanel({
           })}
         </div>
       ) : (
-        /* ─── Two-Side Split View (Admin on Left, Pookie on Right) ─── */
+        /* ─── Two-Side Split View (Admin on Left, Pookie on Right — stacked on mobile) ─── */
         <div style={{
           display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
           flex: 1,
           minHeight: 0,
+          overflowY: isMobile ? 'auto' : 'visible',
         }}>
           {users.slice(0, 2).map((u, idx) => (
             <div
               key={u.id}
               style={{
-                flex: 1,
+                flex: isMobile ? '0 0 auto' : 1,
                 padding: '14px',
-                borderRight: idx === 0 ? '1px solid rgba(69, 7, 23,0.08)' : 'none',
+                borderRight: !isMobile && idx === 0 ? '1px solid rgba(69, 7, 23,0.08)' : 'none',
+                borderBottom: isMobile && idx === 0 ? '1px solid rgba(69, 7, 23,0.08)' : 'none',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '10px',
-                overflowY: 'auto',
+                overflowY: isMobile ? 'visible' : 'auto',
               }}
             >
               {/* Header */}
@@ -1227,6 +1235,15 @@ export default function Calendar() {
   const [editDateKey, setEditDateKey]     = useState<string | null>(null)
   const [resetWeekConfirm, setResetWeekConfirm] = useState(false)
   const [dayDetailOpen, setDayDetailOpen] = useState(false)
+  const [isCompactViewport, setIsCompactViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 960 : false
+  )
+
+  useEffect(() => {
+    const onResize = () => setIsCompactViewport(window.innerWidth < 960)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
 
   const loadShifts = async () => {
     try {
@@ -1672,7 +1689,7 @@ export default function Calendar() {
       }
     },
     {
-      enabled: dayDetailOpen,
+      enabled: dayDetailOpen && !isCompactViewport,
       onEscape: () => {
         if (editDateKey === null) {
           setDayDetailOpen(false)
@@ -1691,8 +1708,8 @@ export default function Calendar() {
       <motion.div
         ref={splitContainerRef}
         animate={{
-          maxWidth: dayDetailOpen ? (isListMode ? '1180px' : '1140px') : '680px',
-          gap: dayDetailOpen ? '20px' : '0px',
+          maxWidth: dayDetailOpen && !isCompactViewport ? (isListMode ? '1180px' : '1140px') : '680px',
+          gap: dayDetailOpen && !isCompactViewport ? '20px' : '0px',
         }}
         transition={{
           duration: 0.45,
@@ -2287,9 +2304,9 @@ export default function Calendar() {
       </AnimatePresence>
     </section>
 
-    {/* ─── Day Detail Panel (right side) ──────────────────────────────── */}
+    {/* ─── Day Detail Panel (right side on desktop, glossy pop-up on phone) ─── */}
     <AnimatePresence>
-      {dayDetailOpen && (
+      {dayDetailOpen && !isCompactViewport && (
         <motion.div
           key="cal-day-detail-split"
           initial={{ width: 0, opacity: 0, x: 28 }}
@@ -2329,6 +2346,58 @@ export default function Calendar() {
               onEditMine={() => setEditDateKey(selectedKey)}
             />
           </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+
+    <AnimatePresence>
+      {dayDetailOpen && isCompactViewport && (
+        <motion.div
+          key="cal-day-detail-mobile-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22 }}
+          onClick={() => {
+            if (editDateKey === null) setDayDetailOpen(false)
+          }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 110,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+            backgroundColor: 'rgba(219, 184, 190, 0.22)',
+            backdropFilter: 'blur(6px)',
+            WebkitBackdropFilter: 'blur(6px)',
+          }}
+        >
+          <motion.div
+            key="cal-day-detail-mobile-card"
+            initial={{ opacity: 0, scale: 0.94, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 14 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            onClick={e => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '460px',
+              display: 'flex',
+              justifyContent: 'center',
+            }}
+          >
+            <DayDetailPanel
+              dateKey={selectedKey}
+              dateLabel={selectedDateLabel}
+              users={detailUsers}
+              isListMode={isListMode}
+              isMobile
+              onClose={() => setDayDetailOpen(false)}
+              onEditMine={() => setEditDateKey(selectedKey)}
+            />
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

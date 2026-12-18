@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { User, RefreshCw, LogOut, ChevronDown } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { useClickOutside } from '../hooks'
+import { useClickOutside, useScrolled } from '../hooks'
 import MyAccountModal from './MyAccountModal'
 import SyncInboxModal from './SyncInboxModal'
 import { RoleIcon } from './Icons'
@@ -20,6 +20,10 @@ export default function Navbar() {
   const { currentUser, logout, incomingSyncRequests } = useAuth()
   const [active, setActive] = useState('Home')
   const [menuOpen, setMenuOpen] = useState(false)
+  const scrolled = useScrolled(24)
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 640 : true
+  )
 
   // Profile popup state
   const [isProfileOpen, setIsProfileOpen] = useState(false)
@@ -27,12 +31,17 @@ export default function Navbar() {
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false)
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const userZoneRef = useRef<HTMLDivElement>(null)
+  const mobileMenuRef = useRef<HTMLDivElement>(null)
 
   const incomingCount = incomingSyncRequests.length
 
-  // Close menu on resize to desktop
+  // Close menu on resize to desktop and track desktop breakpoint
   useEffect(() => {
-    const onResize = () => { if (window.innerWidth >= 640) setMenuOpen(false) }
+    const onResize = () => {
+      const desktop = window.innerWidth >= 640
+      setIsDesktop(desktop)
+      if (desktop) setMenuOpen(false)
+    }
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
@@ -43,6 +52,15 @@ export default function Navbar() {
       if (closeTimerRef.current) clearTimeout(closeTimerRef.current)
     }
   }, [])
+
+  useClickOutside(
+    mobileMenuRef,
+    () => setMenuOpen(false),
+    {
+      enabled: menuOpen,
+      onEscape: () => setMenuOpen(false),
+    }
+  )
 
   // Timer helpers for 1-second auto-dismissal
   const startCloseTimer = () => {
@@ -111,15 +129,27 @@ export default function Navbar() {
           backgroundColor: 'transparent',
           borderBottom: 'none',
           boxShadow: 'none',
+          pointerEvents: 'none',
         }}
       >
-        {/* ── Top bar ── */}
+        {/* ── Top bar (morphs into sleek Pixel camera-visor pill when scrolled on desktop) ── */}
         <nav
           style={{
-            maxWidth: '1280px',
-            margin: '0 auto',
-            padding: '0 20px',
-            height: '60px',
+            pointerEvents: 'auto',
+            maxWidth: isDesktop && scrolled ? '920px' : '1280px',
+            width: isDesktop && scrolled ? 'calc(100% - 48px)' : '100%',
+            margin: isDesktop && scrolled ? '12px auto 0' : '0 auto',
+            padding: isDesktop && scrolled ? '0 22px' : '0 20px',
+            height: isDesktop && scrolled ? '52px' : '60px',
+            borderRadius: isDesktop && scrolled ? '999px' : '0px',
+            backgroundColor: isDesktop && scrolled ? 'rgba(219, 184, 190, 0.44)' : 'transparent',
+            backdropFilter: isDesktop && scrolled ? 'blur(20px) saturate(160%)' : 'none',
+            WebkitBackdropFilter: isDesktop && scrolled ? 'blur(20px) saturate(160%)' : 'none',
+            border: isDesktop && scrolled ? '1px solid rgba(69, 7, 23, 0.24)' : '1px solid transparent',
+            boxShadow: isDesktop && scrolled
+              ? '0 10px 36px rgba(69, 7, 23, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.35)'
+              : 'none',
+            transition: 'all 0.45s cubic-bezier(0.16, 1, 0.3, 1)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -278,11 +308,11 @@ export default function Navbar() {
                         right: 0,
                         width: '230px',
                         borderRadius: '18px',
-                        background: 'rgba(199, 146, 158, 0.45)',
-                        backdropFilter: 'blur(18px)',
-                        WebkitBackdropFilter: 'blur(18px)',
-                        border: '1px solid rgba(69, 7, 23, 0.25)',
-                        boxShadow: '0 12px 36px rgba(69, 7, 23, 0.18), 0 2px 8px rgba(69, 7, 23, 0.08)',
+                        background: 'rgba(219, 184, 190, 0.80)',
+                        backdropFilter: 'blur(20px) saturate(160%)',
+                        WebkitBackdropFilter: 'blur(20px) saturate(160%)',
+                        border: '1px solid rgba(69, 7, 23, 0.22)',
+                        boxShadow: '0 12px 36px rgba(69, 7, 23, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
                         padding: '14px',
                         display: 'flex',
                         flexDirection: 'column',
@@ -450,122 +480,134 @@ export default function Navbar() {
               </div>
             )}
 
-            {/* Hamburger button — visible only on mobile */}
-            <button
-              className="nav-hamburger"
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(o => !o)}
-              style={{
-                background: 'none',
-                border: '1px solid transparent',
-                borderRadius: '8px',
-                padding: '6px 10px',
-                cursor: 'pointer',
-                color: '#000000',
-                filter: 'drop-shadow(0 1px 4px rgba(255, 255, 255, 0.85))',
-                display: 'none', // shown via CSS on mobile
-                flexDirection: 'column',
-                gap: '4px',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '40px',
-                height: '40px',
-                transition: 'background 0.15s',
-              }}
-            >
-              <span
+            {/* Hamburger button + sleek compact pop-up — visible only on mobile */}
+            <div ref={mobileMenuRef} style={{ position: 'relative' }}>
+              <button
+                className="nav-hamburger"
+                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen(o => !o)}
                 style={{
-                  display: 'block',
-                  width: '18px',
-                  height: '2px',
-                  background: '#000000',
-                  borderRadius: '2px',
-                  transform: menuOpen ? 'translateY(6px) rotate(45deg)' : 'none',
-                  transition: 'transform 0.25s ease',
-                }}
-              />
-              <span
-                style={{
-                  display: 'block',
-                  width: '18px',
-                  height: '2px',
-                  background: '#000000',
-                  borderRadius: '2px',
-                  opacity: menuOpen ? 0 : 1,
-                  transition: 'opacity 0.2s ease',
-                }}
-              />
-              <span
-                style={{
-                  display: 'block',
-                  width: '18px',
-                  height: '2px',
-                  background: '#000000',
-                  borderRadius: '2px',
-                  transform: menuOpen ? 'translateY(-6px) rotate(-45deg)' : 'none',
-                  transition: 'transform 0.25s ease',
-                }}
-              />
-            </button>
-          </div>
-        </nav>
-
-        {/* ── Mobile dropdown menu ── */}
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              style={{ overflow: 'hidden' }}
-              aria-hidden={!menuOpen}
-            >
-              <ul
-                role="list"
-                style={{
-                  listStyle: 'none',
-                  margin: 0,
-                  padding: '8px 20px 16px',
-                  display: 'flex',
+                  background: 'none',
+                  border: '1px solid transparent',
+                  borderRadius: '8px',
+                  padding: '6px 10px',
+                  cursor: 'pointer',
+                  color: '#000000',
+                  filter: 'drop-shadow(0 1px 4px rgba(255, 255, 255, 0.85))',
+                  display: 'none', // shown via CSS on mobile
                   flexDirection: 'column',
-                  alignItems: 'flex-end',
                   gap: '4px',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '40px',
+                  height: '40px',
+                  transition: 'background 0.15s',
                 }}
               >
-                {navLinks.map(({ label, href }) => {
-                  const isActive = active === label
-                  return (
-                    <li key={label} style={{ width: '100%', textAlign: 'right' }}>
-                      <a
-                        href={href}
-                        onClick={() => handleNav(label)}
-                        style={{
-                          display: 'inline-block',
-                          padding: '10px 16px',
-                          borderRadius: '10px',
-                          fontSize: '1rem',
-                          fontWeight: 600,
-                          fontFamily: "'Average Sans', sans-serif",
-                          textDecoration: 'none',
-                          textAlign: 'right',
-                          color: isActive ? '#e5164c' : '#000000',
-                          textShadow: navTextShadow,
-                          backgroundColor: 'transparent',
-                          border: '1px solid transparent',
-                          transition: 'all 0.15s ease',
-                        }}
-                      >
-                        {label}
-                      </a>
-                    </li>
-                  )
-                })}
-              </ul>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                <span
+                  style={{
+                    display: 'block',
+                    width: '18px',
+                    height: '2px',
+                    background: '#000000',
+                    borderRadius: '2px',
+                    transform: menuOpen ? 'translateY(6px) rotate(45deg)' : 'none',
+                    transition: 'transform 0.25s ease',
+                  }}
+                />
+                <span
+                  style={{
+                    display: 'block',
+                    width: '18px',
+                    height: '2px',
+                    background: '#000000',
+                    borderRadius: '2px',
+                    opacity: menuOpen ? 0 : 1,
+                    transition: 'opacity 0.2s ease',
+                  }}
+                />
+                <span
+                  style={{
+                    display: 'block',
+                    width: '18px',
+                    height: '2px',
+                    background: '#000000',
+                    borderRadius: '2px',
+                    transform: menuOpen ? 'translateY(-6px) rotate(-45deg)' : 'none',
+                    transition: 'transform 0.25s ease',
+                  }}
+                />
+              </button>
+
+              <AnimatePresence>
+                {menuOpen && (
+                  <motion.div
+                    id="navbar-mobile-popup"
+                    key="navbar-mobile-popup"
+                    initial={{ opacity: 0, scale: 0.95, y: -8 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: -6 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    aria-hidden={!menuOpen}
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 10px)',
+                      right: 0,
+                      width: '190px',
+                      borderRadius: '18px',
+                      background: 'rgba(219, 184, 190, 0.80)',
+                      backdropFilter: 'blur(20px) saturate(160%)',
+                      WebkitBackdropFilter: 'blur(20px) saturate(160%)',
+                      border: '1px solid rgba(69, 7, 23, 0.22)',
+                      boxShadow: '0 12px 36px rgba(69, 7, 23, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+                      padding: '10px',
+                      zIndex: 60,
+                    }}
+                  >
+                    <ul
+                      role="list"
+                      style={{
+                        listStyle: 'none',
+                        margin: 0,
+                        padding: 0,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '4px',
+                      }}
+                    >
+                      {navLinks.map(({ label, href }) => {
+                        const isActive = active === label
+                        return (
+                          <li key={label}>
+                            <a
+                              href={href}
+                              onClick={() => handleNav(label)}
+                              style={{
+                                display: 'block',
+                                padding: '9px 14px',
+                                borderRadius: '10px',
+                                fontSize: '0.88rem',
+                                fontWeight: 600,
+                                fontFamily: "'Average Sans', sans-serif",
+                                textDecoration: 'none',
+                                color: isActive ? '#e5164c' : '#000000',
+                                backgroundColor: isActive ? 'rgba(229, 22, 76, 0.10)' : 'transparent',
+                                transition: 'background 0.15s, color 0.15s',
+                              }}
+                            >
+                              {label}
+                            </a>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </nav>
       </header>
 
       {/* My Account Modal */}
